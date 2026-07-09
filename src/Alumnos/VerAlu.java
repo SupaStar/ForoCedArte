@@ -115,33 +115,32 @@ public class VerAlu extends javax.swing.JInternalFrame {
     private void jTable1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jTable1MouseClicked
         Object [] opciones ={"Aceptar","Cancelar"};
         int seleccion=jTable1.rowAtPoint(evt.getPoint());
-        String nomb = String.valueOf(jTable1.getValueAt(seleccion, 0));ResultSet rs;
-        Connection conn;
-        conn = conexion.getConnection();
+        String nomb = String.valueOf(jTable1.getValueAt(seleccion, 0));
         int eleccion = JOptionPane.showOptionDialog(rootPane,"¿Realmente deseas al alumno?","Mensaje de Confirmacion",
         JOptionPane.YES_NO_OPTION,
         JOptionPane.QUESTION_MESSAGE,null,opciones,"Aceptar");
         if (eleccion == JOptionPane.YES_OPTION)
         {
-            String sql="DELETE from alumnos WHERE alumnos . nombre='"+nomb+"'";
+            org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
+            org.hibernate.Transaction tx = null;
             try{
-            Connection cn= conexion.getConnection();
-            PreparedStatement ps= cn.prepareStatement(sql);
-            int n=ps.executeUpdate();
-            cn.close();
-            ps.close();
-            if(n>0){
-            JOptionPane.showMessageDialog(this, "Alumno eliminado");
-            tabla();
-            }
-        }catch(Exception e){
-            System.out.println(e);
+                tx = session.beginTransaction();
+                Alumno alumno = session.createQuery("from Alumno where nombre = :nomb", Alumno.class)
+                                       .setParameter("nomb", nomb)
+                                       .uniqueResult();
+                if(alumno != null){
+                    session.remove(alumno);
+                    tx.commit();
+                    JOptionPane.showMessageDialog(this, "Alumno eliminado");
+                    tabla();
+                }
+            }catch(Exception e){
+                if (tx != null) tx.rollback();
+                System.out.println(e);
+            } finally {
+                session.close();
             }  
         }
-        else{
-            
-        }
-        
     }//GEN-LAST:event_jTable1MouseClicked
 
 
@@ -156,15 +155,20 @@ public class VerAlu extends javax.swing.JInternalFrame {
     private void tabla() {
         String nomb=jTextField1.getText();
         DefaultTableModel modelotabla=new DefaultTableModel();
-        ResultSet rs=conexion.getTabla("SELECT * FROM alumnos WHERE nombre LIKE '%"+nomb+"%'");
         modelotabla.setColumnIdentifiers(new Object[]{"Nombre"});
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
         try{
-            while(rs.next()){
-                modelotabla.addRow(new Object[]{rs.getString("nombre")});
+            java.util.List<Alumno> alumnos = session.createQuery("from Alumno where nombre like :nomb", Alumno.class)
+                                                   .setParameter("nomb", "%" + nomb + "%")
+                                                   .list();
+            for (Alumno a : alumnos) {
+                modelotabla.addRow(new Object[]{a.getNombre()});
             }
             jTable1.setModel(modelotabla);
         }catch(Exception e){
             System.out.println(e);
+        } finally {
+            session.close();
         }
     }
 }

@@ -1,2 +1,32 @@
+# Maven build directory
+/target/
+
+# Old NetBeans build and dist directories
 /build/
 /dist/
+/nbbuild/
+/nbdist/
+
+# NetBeans local settings
+/nbproject/private/
+/nbproject/project.properties.backup
+/nbproject/genfiles.properties
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Eclipse IDE
+.classpath
+.project
+.settings/
+
+# VS Code
+.vscode/
+
+# Operating System files
+Thumbs.db
+desktop.ini
+.DS_Store

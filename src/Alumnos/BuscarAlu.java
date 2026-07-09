@@ -110,25 +110,26 @@ public class BuscarAlu extends javax.swing.JInternalFrame {
     private void jTable1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jTable1MouseClicked
         String nombre;
         int seleccion=jTable1.rowAtPoint(evt.getPoint());
-        String nomb = String.valueOf(jTable1.getValueAt(seleccion, 0));ResultSet rs;
+        String nomb = String.valueOf(jTable1.getValueAt(seleccion, 0));
         jLabel1.setText(nomb);
-        Connection conn;
-        conn = conexion.getConnection();
-        String sql = "SELECT * FROM alumnos WHERE nombre LIKE '%"+nomb+"%'";
-        try{
-            Statement stmt = conn.createStatement();
-            rs=stmt.executeQuery(sql);
-            rs.beforeFirst();
-            rs.next();
-            nombre=rs.getString(2);
-            asig.jLabel2.setText(nombre);
-            combos();
-            Inicio.jDesktopPane1.add(asig);
-            asig.toFront();
-            asig.setVisible(true);
-            dispose();
-        }catch(Exception e){
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
+        try {
+            Alumno alumno = session.createQuery("from Alumno where nombre = :nomb", Alumno.class)
+                                   .setParameter("nomb", nomb)
+                                   .uniqueResult();
+            if (alumno != null) {
+                nombre = alumno.getNombre();
+                asig.jLabel2.setText(nombre);
+                combos();
+                Inicio.jDesktopPane1.add(asig);
+                asig.toFront();
+                asig.setVisible(true);
+                dispose();
+            }
+        } catch (Exception e) {
             System.out.println(e);
+        } finally {
+            session.close();
         }
     }//GEN-LAST:event_jTable1MouseClicked
 
@@ -148,41 +149,48 @@ public class BuscarAlu extends javax.swing.JInternalFrame {
     private void tabla() {
         String nomb=jTextField1.getText();
         DefaultTableModel modelotabla=new DefaultTableModel();
-        ResultSet rs=conexion.getTabla("SELECT * FROM alumnos WHERE nombre LIKE '%"+nomb+"%'");
         modelotabla.setColumnIdentifiers(new Object[]{"Nombre"});
-        try{
-            while(rs.next()){
-                modelotabla.addRow(new Object[]{rs.getString("nombre")});
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
+        try {
+            java.util.List<Alumno> alumnos = session.createQuery("from Alumno where nombre like :nomb", Alumno.class)
+                                                   .setParameter("nomb", "%" + nomb + "%")
+                                                   .list();
+            for (Alumno a : alumnos) {
+                modelotabla.addRow(new Object[]{a.getNombre()});
             }
             jTable1.setModel(modelotabla);
-        }catch(Exception e){
+        } catch (Exception e) {
             System.out.println(e);
+        } finally {
+            session.close();
         }
     }
 
     private void combos() {
         String clases;
-        ResultSet rs;
-            Connection conn;
-            conn = conexion.getConnection(); //Para tener conexión a la Base de Datos.
-            String a=jLabel1.getText();
-            String sql = "SELECT * FROM alumnos WHERE nombre ='"+a+"'";
-            try{
-                Statement stmt = conn.createStatement();
-                rs=stmt.executeQuery(sql);
-                rs.beforeFirst();
-                rs.next();
-                clases=rs.getString(4);
-                String[] clas=clases.split(",");
-                asig.jComboBox1.setSelectedItem(clas[0]);
-                asig.jComboBox2.setSelectedItem(clas[1]);
-                asig.jComboBox3.setSelectedItem(clas[2]);
-                asig.jComboBox4.setSelectedItem(clas[3]);
-                asig.jComboBox5.setSelectedItem(clas[4]);
-                asig.jComboBox6.setSelectedItem(clas[5]);
-                asig.jComboBox7.setSelectedItem(clas[6]);
-            }catch(Exception e){
-                System.out.println(e);
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
+        String a=jLabel1.getText();
+        try {
+            Alumno alumno = session.createQuery("from Alumno where nombre = :nomb", Alumno.class)
+                                   .setParameter("nomb", a)
+                                   .uniqueResult();
+            if (alumno != null) {
+                clases = alumno.getClases();
+                if (clases != null && !clases.isEmpty()) {
+                    String[] clas = clases.split(",", -1);
+                    if (clas.length > 0) asig.jComboBox1.setSelectedItem(clas[0]);
+                    if (clas.length > 1) asig.jComboBox2.setSelectedItem(clas[1]);
+                    if (clas.length > 2) asig.jComboBox3.setSelectedItem(clas[2]);
+                    if (clas.length > 3) asig.jComboBox4.setSelectedItem(clas[3]);
+                    if (clas.length > 4) asig.jComboBox5.setSelectedItem(clas[4]);
+                    if (clas.length > 5) asig.jComboBox6.setSelectedItem(clas[5]);
+                    if (clas.length > 6) asig.jComboBox7.setSelectedItem(clas[6]);
+                }
             }
+        } catch (Exception e) {
+            System.out.println(e);
+        } finally {
+            session.close();
+        }
     }
 }

@@ -107,37 +107,38 @@ public class busqueda extends javax.swing.JInternalFrame {
         VerProfe verpr=new VerProfe();
         int tel;
         int seleccion=jTable1.rowAtPoint(evt.getPoint());
-        String nomb = String.valueOf(jTable1.getValueAt(seleccion, 0));ResultSet rs;
-        Connection conn;
-        conn = conexion.getConnection(); //Para tener conexión a la Base de Datos.
-        String sql = "SELECT * FROM profesores WHERE nombre LIKE '%"+nomb+"%'";
-        try{
-            Statement stmt = conn.createStatement();
-            rs=stmt.executeQuery(sql);
-            rs.beforeFirst();
-            rs.next();
-            nombre=rs.getString(2);
-            tel=rs.getInt(3);
-            correo=rs.getString(4);
-            direccion=rs.getString(5);
-            ante=rs.getString(6);
-            carre=rs.getString(7);
-            clase=rs.getString(8);
-            notas=rs.getString(9);
-            verpr.jTextField1.setText(nombre);
-            verpr.jTextField2.setText(String.valueOf(tel));
-            verpr.jTextField3.setText(correo);
-            verpr.jTextField4.setText(direccion);
-            verpr.jTextArea1.setText(ante);
-            verpr.jTextField5.setText(carre);
-            verpr.jTextArea2.setText(notas);
-            verpr.jComboBox1.setSelectedItem(clase);
-            Inicio.jDesktopPane1.add(verpr);
-            verpr.toFront();
-            verpr.setVisible(true);
-            dispose();
+        String nomb = String.valueOf(jTable1.getValueAt(seleccion, 0));
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
+        try {
+            Profesor profesor = session.createQuery("from Profesor where nombre = :nomb", Profesor.class)
+                                       .setParameter("nomb", nomb)
+                                       .uniqueResult();
+            if(profesor != null){
+                nombre=profesor.getNombre();
+                tel=Integer.parseInt(profesor.getNumtel());
+                correo=profesor.getCorreo();
+                direccion=profesor.getDireccion();
+                ante=profesor.getAntecedentes();
+                carre=profesor.getCarrera();
+                clase=profesor.getClase();
+                notas=profesor.getNotas();
+                verpr.jTextField1.setText(nombre);
+                verpr.jTextField2.setText(String.valueOf(tel));
+                verpr.jTextField3.setText(correo);
+                verpr.jTextField4.setText(direccion);
+                verpr.jTextArea1.setText(ante);
+                verpr.jTextField5.setText(carre);
+                verpr.jTextArea2.setText(notas);
+                verpr.jComboBox1.setSelectedItem(clase);
+                Inicio.jDesktopPane1.add(verpr);
+                verpr.toFront();
+                verpr.setVisible(true);
+                dispose();
+            }
         }catch(Exception e){
             System.out.println(e);
+        } finally {
+            session.close();
         }
     }//GEN-LAST:event_jTable1MouseClicked
 
@@ -151,15 +152,20 @@ public class busqueda extends javax.swing.JInternalFrame {
      private void tabla() {
         String nomb=jTextField1.getText();
         DefaultTableModel modelotabla=new DefaultTableModel();
-        ResultSet rs=conexion.getTabla("SELECT * FROM profesores WHERE nombre LIKE '%"+nomb+"%'");
         modelotabla.setColumnIdentifiers(new Object[]{"Nombre"});
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
         try{
-            while(rs.next()){
-                modelotabla.addRow(new Object[]{rs.getString("nombre")});
+            java.util.List<Profesor> profesores = session.createQuery("from Profesor where nombre like :nomb", Profesor.class)
+                                                         .setParameter("nomb", "%" + nomb + "%")
+                                                         .list();
+            for (Profesor p : profesores) {
+                modelotabla.addRow(new Object[]{p.getNombre()});
             }
             jTable1.setModel(modelotabla);
         }catch(Exception e){
             System.out.println(e);
+        } finally {
+            session.close();
         }
     }
 }

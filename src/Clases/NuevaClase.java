@@ -523,23 +523,23 @@ public class NuevaClase extends javax.swing.JInternalFrame {
             domi=jComboBox13.getSelectedItem()+"-"+jComboBox14.getSelectedItem();
         }
         dias=lun+","+mar+","+mier+","+jue+","+vier+","+sab+","+dom;
-        Connection conn = conexion.getConnection(); //Para tener conexión a la Base de Datos.
-        String sql="INSERT INTO clases(id_clas,nombre,costo,dias,lunes,martes,miercoles,jueves,viernes,sabado,domingo) VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+        Clase clase = new Clase();
+        clase.setNombre(nombre);
+        clase.setCosto(costo);
+        clase.setDias(dias);
+        clase.setLunes(lune);
+        clase.setMartes(mart);
+        clase.setMiercoles(mierc);
+        clase.setJueves(juev);
+        clase.setViernes(viern);
+        clase.setSabado(saba);
+        clase.setDomingo(domi);
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
+        org.hibernate.Transaction tx = null;
         try{
-            PreparedStatement pst  = conn.prepareStatement(sql);
-            pst.setString(1, null);
-            pst.setString(2, nombre);
-            pst.setInt(3, costo);
-            pst.setString(4, dias);
-            pst.setString(5, lune);
-            pst.setString(6, mart);
-            pst.setString(7, mierc);
-            pst.setString(8, juev);
-            pst.setString(9, viern);
-            pst.setString(10, saba);
-            pst.setString(11, domi);
-            int n=pst.executeUpdate();
-            if(n>0){
+            tx = session.beginTransaction();
+            session.persist(clase);
+            tx.commit();
             jTextField1.setText("");
             jTextField2.setText("");
             jCheckBox1.setSelected(false);
@@ -565,10 +565,12 @@ public class NuevaClase extends javax.swing.JInternalFrame {
             jComboBox14.setSelectedIndex(0);
             JOptionPane.showMessageDialog(this, "Clase guardada con exito");
             Botones();
-        }
         }catch(Exception e){
+            if (tx != null) tx.rollback();
             JOptionPane.showMessageDialog(this, "Por favor llenar todos los campos requeridos");
             System.out.println(e);
+        } finally {
+            session.close();
         }
     }
 }

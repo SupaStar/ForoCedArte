@@ -136,18 +136,26 @@ public class AsigAlu extends javax.swing.JInternalFrame {
             c6=(String) jComboBox6.getSelectedItem();
             c7=(String) jComboBox7.getSelectedItem();
         clases=c1+","+c2+","+c3+","+c4+","+c5+","+c6+","+c7;
-        String sql="UPDATE alumnos SET clases='"+clases+"' WHERE nombre='"+nombre+"' ";
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
+        org.hibernate.Transaction tx = null;
         try{
-            Connection cn= conexion.getConnection();
-            PreparedStatement ps= cn.prepareStatement(sql);
-            int n=ps.executeUpdate();
-            cn.close();
-            ps.close();
-            if(n>0){
-            JOptionPane.showMessageDialog(this, "Clases asignadas");
+            tx = session.beginTransaction();
+            Alumno alumno = session.createQuery("from Alumno where nombre = :nomb", Alumno.class)
+                                   .setParameter("nomb", nombre)
+                                   .uniqueResult();
+            if(alumno != null){
+                alumno.setClases(clases);
+                session.merge(alumno);
+                tx.commit();
+                JOptionPane.showMessageDialog(this, "Clases asignadas");
+            } else {
+                JOptionPane.showMessageDialog(this, "Alumno no encontrado");
             }
         }catch(Exception e){
+            if (tx != null) tx.rollback();
             System.out.println(e);
+        } finally {
+            session.close();
         }
     }//GEN-LAST:event_jButton7ActionPerformed
 
@@ -178,25 +186,22 @@ public class AsigAlu extends javax.swing.JInternalFrame {
     }
 
     private void combos() {
-        Connection conn;
-        conn = conexion.getConnection(); //Para tener conexión a la Base de Datos.
-        ResultSet rs;
-        String sql="SELECT * FROM clases";
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
         try {
-            Statement sqls=conn.prepareStatement(sql);
-            rs=sqls.executeQuery(sql);
-            
-            while(rs.next()){
-                jComboBox1.addItem(rs.getString("nombre"));
-                jComboBox2.addItem(rs.getString("nombre"));
-                jComboBox3.addItem(rs.getString("nombre"));
-                jComboBox4.addItem(rs.getString("nombre"));
-                jComboBox5.addItem(rs.getString("nombre"));
-                jComboBox6.addItem(rs.getString("nombre"));
-                jComboBox7.addItem(rs.getString("nombre"));
+            java.util.List<Clases.Clase> clases = session.createQuery("from Clase", Clases.Clase.class).list();
+            for (Clases.Clase c : clases) {
+                jComboBox1.addItem(c.getNombre());
+                jComboBox2.addItem(c.getNombre());
+                jComboBox3.addItem(c.getNombre());
+                jComboBox4.addItem(c.getNombre());
+                jComboBox5.addItem(c.getNombre());
+                jComboBox6.addItem(c.getNombre());
+                jComboBox7.addItem(c.getNombre());
             }
-        } catch (SQLException e) {
-            System.out.println(e);;
+        } catch (Exception e) {
+            System.out.println(e);
+        } finally {
+            session.close();
         }
     }
 

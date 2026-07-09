@@ -391,23 +391,36 @@ public class VerClas extends javax.swing.JInternalFrame {
             domi=jComboBox14.getSelectedItem()+"-"+jComboBox15.getSelectedItem();
         }
         dias=lun+","+mar+","+mier+","+jue+","+vier+","+sab+","+dom;
-        Connection conn = conexion.getConnection(); //Para tener conexión a la Base de Datos.
-        String sql="UPDATE clases SET costo='"+costo+"', dias = '"+dias+"' ,lunes='"+lune+"' ,martes='"+mart+"' ,miercoles='"+mierc+"' ,jueves='"+juev+"' ,viernes='"+viern+"' ,sabado='"+saba+"' ,domingo='"+domi+"' WHERE nombre='"+nombre+"' ";
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
+        org.hibernate.Transaction tx = null;
         try{
-            Connection cn= conexion.getConnection();
-            PreparedStatement ps= cn.prepareStatement(sql);
-            int n=ps.executeUpdate();
-            cn.close();
-            ps.close();
-            if(n>0){
-            JOptionPane.showMessageDialog(this, "Clase modificada con exito");
-            combos();
-            check();
-            jTextField1.setText("");
-            jComboBox1.setSelectedIndex(0);
+            tx = session.beginTransaction();
+            Clase clase = session.createQuery("from Clase where nombre = :nomb", Clase.class)
+                                 .setParameter("nomb", nombre)
+                                 .uniqueResult();
+            if(clase != null){
+                clase.setCosto(costo);
+                clase.setDias(dias);
+                clase.setLunes(lune);
+                clase.setMartes(mart);
+                clase.setMiercoles(mierc);
+                clase.setJueves(juev);
+                clase.setViernes(viern);
+                clase.setSabado(saba);
+                clase.setDomingo(domi);
+                session.merge(clase);
+                tx.commit();
+                JOptionPane.showMessageDialog(this, "Clase modificada con exito");
+                combos();
+                check();
+                jTextField1.setText("");
+                jComboBox1.setSelectedIndex(0);
             }
         }catch(Exception e){
+            if (tx != null) tx.rollback();
             System.out.println(e);
+        } finally {
+            session.close();
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
@@ -417,54 +430,54 @@ public class VerClas extends javax.swing.JInternalFrame {
         check();
         String dias;
         int costo;
-        ResultSet rs;
-        Connection conn;
-        conn = conexion.getConnection(); //Para tener conexión a la Base de Datos.
-        String sql = "SELECT * FROM clases WHERE nombre LIKE '%"+a+"%'";
         if(a.equals("Seleccione la clase")){
             jTextField1.setText("");
         }else{
-        try{
-            Statement stmt = conn.createStatement();
-            rs=stmt.executeQuery(sql);
-            rs.beforeFirst();
-            rs.next();
-            costo=rs.getInt(3);
-            dias=rs.getString(4);
-            String [] dia = dias.split(",");
-            dias();
-            for(int i=0;i<dia.length;i++){
-                switch (dia[i]) {
-                    case "Lunes":
-                        jCheckBox1.setSelected(true);
-                        break;
-                    case "Martes":
-                        jCheckBox2.setSelected(true);
-                        break;
-                    case "Miercoles":
-                        jCheckBox3.setSelected(true);
-                        break;
-                    case "Jueves":
-                        jCheckBox4.setSelected(true);
-                        break;
-                    case "Viernes":
-                        jCheckBox5.setSelected(true);
-                        break;
-                    case "Sabado":
-                        jCheckBox6.setSelected(true);
-                        break;
-                    case "Domingo":
-                        jCheckBox7.setSelected(true);
-                        break;
-                    default:
-                        jTextField1.setText("");
-                        break;
+            org.hibernate.Session session2 = Conexion.HibernateUtil.getSessionFactory().openSession();
+            try {
+                Clase clase = session2.createQuery("from Clase where nombre = :nomb", Clase.class)
+                                     .setParameter("nomb", a)
+                                     .uniqueResult();
+                if (clase != null) {
+                    costo = clase.getCosto();
+                    dias = clase.getDias();
+                    String [] dia = dias.split(",");
+                    dias();
+                    for(int i=0;i<dia.length;i++){
+                        switch (dia[i]) {
+                            case "Lunes":
+                                jCheckBox1.setSelected(true);
+                                break;
+                            case "Martes":
+                                jCheckBox2.setSelected(true);
+                                break;
+                            case "Miercoles":
+                                jCheckBox3.setSelected(true);
+                                break;
+                            case "Jueves":
+                                jCheckBox4.setSelected(true);
+                                break;
+                            case "Viernes":
+                                jCheckBox5.setSelected(true);
+                                break;
+                            case "Sabado":
+                                jCheckBox6.setSelected(true);
+                                break;
+                            case "Domingo":
+                                jCheckBox7.setSelected(true);
+                                break;
+                            default:
+                                jTextField1.setText("");
+                                break;
+                        }
+                    }
+                    jTextField1.setText(String.valueOf(costo));
                 }
+            } catch (Exception e) {
+                System.out.println(e);
+            } finally {
+                session2.close();
             }
-            jTextField1.setText(String.valueOf(costo));
-        }catch(Exception e){
-            System.out.println(e);
-        }
         }
     }//GEN-LAST:event_jComboBox1ActionPerformed
 
@@ -537,20 +550,16 @@ public class VerClas extends javax.swing.JInternalFrame {
     // End of variables declaration//GEN-END:variables
 
     private void clases() {
-         Connection conn;
-        conn = conexion.getConnection(); //Para tener conexión a la Base de Datos.
-        ResultSet rs;
-        String sql="SELECT * FROM clases";
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
         try {
-            Statement sqls=conn.prepareStatement(sql);
-            rs=sqls.executeQuery(sql);
-            
-            while(rs.next()){
-                jComboBox1.addItem(rs.getString("nombre"));
-                
+            java.util.List<Clase> clases = session.createQuery("from Clase", Clase.class).list();
+            for (Clase c : clases) {
+                jComboBox1.addItem(c.getNombre());
             }
-        } catch (SQLException e) {
-            System.out.println(e);;
+        } catch (Exception e) {
+            System.out.println(e);
+        } finally {
+            session.close();
         }
     }
 
@@ -565,64 +574,103 @@ public class VerClas extends javax.swing.JInternalFrame {
     }
 
     private void dias() {
-            String lunes,martes,miercoles,jueves,viernes,sabado,domingo;
-            ResultSet rs;
-            Connection conn;
-            conn = conexion.getConnection(); //Para tener conexión a la Base de Datos.
-            String a=(String) jComboBox1.getSelectedItem();
-            String sql = "SELECT * FROM clases WHERE nombre = '"+a+"'";
-            try{
-            Statement stmt = conn.createStatement();
-            rs=stmt.executeQuery(sql);
-            rs.beforeFirst();
-            rs.next();
-            lunes=rs.getString(5);
-            martes=rs.getString(6);
-            miercoles=rs.getString(7);
-            jueves=rs.getString(8);
-            viernes=rs.getString(9);
-            sabado=rs.getString(10);
-            domingo=rs.getString(11);
-            if(lunes.equals("")){
-                jComboBox2.setSelectedIndex(0);
-                jComboBox3.setSelectedIndex(0);
-            }else{
-                lunes();}
-            if(martes.equals("")){
-                jComboBox4.setSelectedIndex(0);
-                jComboBox5.setSelectedIndex(0);
-            }else{
-                martes();
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
+        String a=(String) jComboBox1.getSelectedItem();
+        try {
+            Clase clase = session.createQuery("from Clase where nombre = :nomb", Clase.class)
+                                 .setParameter("nomb", a)
+                                 .uniqueResult();
+            if (clase != null) {
+                // Lunes
+                String lunes = clase.getLunes();
+                if (lunes.equals("")) {
+                    jComboBox2.setSelectedIndex(0);
+                    jComboBox3.setSelectedIndex(0);
+                } else {
+                    String[] lun = lunes.split("-");
+                    if (lun.length >= 2) {
+                        jComboBox2.setSelectedItem(lun[0]);
+                        jComboBox3.setSelectedItem(lun[1]);
+                    }
+                }
+                // Martes
+                String martes = clase.getMartes();
+                if (martes.equals("")) {
+                    jComboBox4.setSelectedIndex(0);
+                    jComboBox5.setSelectedIndex(0);
+                } else {
+                    String[] mar = martes.split("-");
+                    if (mar.length >= 2) {
+                        jComboBox4.setSelectedItem(mar[0]);
+                        jComboBox5.setSelectedItem(mar[1]);
+                    }
+                }
+                // Miercoles
+                String miercoles = clase.getMiercoles();
+                if (miercoles.equals("")) {
+                    jComboBox6.setSelectedIndex(0);
+                    jComboBox7.setSelectedIndex(0);
+                } else {
+                    String[] mier = miercoles.split("-");
+                    if (mier.length >= 2) {
+                        jComboBox6.setSelectedItem(mier[0]);
+                        jComboBox7.setSelectedItem(mier[1]);
+                    }
+                }
+                // Jueves
+                String jueves = clase.getJueves();
+                if (jueves.equals("")) {
+                    jComboBox8.setSelectedIndex(0);
+                    jComboBox9.setSelectedIndex(0);
+                } else {
+                    String[] jue = jueves.split("-");
+                    if (jue.length >= 2) {
+                        jComboBox8.setSelectedItem(jue[0]);
+                        jComboBox9.setSelectedItem(jue[1]);
+                    }
+                }
+                // Viernes
+                String viernes = clase.getViernes();
+                if (viernes.equals("")) {
+                    jComboBox10.setSelectedIndex(0);
+                    jComboBox11.setSelectedIndex(0);
+                } else {
+                    String[] vier = viernes.split("-");
+                    if (vier.length >= 2) {
+                        jComboBox10.setSelectedItem(vier[0]);
+                        jComboBox11.setSelectedItem(vier[1]);
+                    }
+                }
+                // Sabado
+                String sabado = clase.getSabado();
+                if (sabado.equals("")) {
+                    jComboBox12.setSelectedIndex(0);
+                    jComboBox13.setSelectedIndex(0);
+                } else {
+                    String[] sab = sabado.split("-");
+                    if (sab.length >= 2) {
+                        jComboBox12.setSelectedItem(sab[0]);
+                        jComboBox13.setSelectedItem(sab[1]);
+                    }
+                }
+                // Domingo
+                String domingo = clase.getDomingo();
+                if (domingo.equals("")) {
+                    jComboBox14.setSelectedIndex(0);
+                    jComboBox15.setSelectedIndex(0);
+                } else {
+                    String[] dom = domingo.split("-");
+                    if (dom.length >= 2) {
+                        jComboBox14.setSelectedItem(dom[0]);
+                        jComboBox15.setSelectedItem(dom[1]);
+                    }
+                }
             }
-            if(miercoles.equals("")){
-                jComboBox6.setSelectedIndex(0);
-                jComboBox7.setSelectedIndex(0);
-            }else{
-                miercoles();}
-            if(jueves.equals("")){
-                jComboBox8.setSelectedIndex(0);
-                jComboBox9.setSelectedIndex(0);
-            }else{
-                jueves();}
-            if(viernes.equals("")){
-                jComboBox10.setSelectedIndex(0);
-                jComboBox11.setSelectedIndex(0);
-            }else{
-                viernes();}
-            if(sabado.equals("")){
-                jComboBox12.setSelectedIndex(0);
-                jComboBox13.setSelectedIndex(0);
-            }else{
-                sabado();}
-            if(domingo.equals("")){
-                jComboBox14.setSelectedIndex(0);
-                jComboBox15.setSelectedIndex(0);
-            }else{
-                domig();}
-            }catch(Exception e){
-                System.out.println(e);
-            }
-            
+        } catch (Exception e) {
+            System.out.println(e);
+        } finally {
+            session.close();
+        }
     }
 
     private void combos() {
@@ -708,143 +756,4 @@ public class VerClas extends javax.swing.JInternalFrame {
         }
     }
 
-    private void martes() {
-            ResultSet rs;
-            Connection conn;
-            conn = conexion.getConnection(); //Para tener conexión a la Base de Datos.
-            String a=(String) jComboBox1.getSelectedItem();
-            String sql = "SELECT * FROM clases WHERE nombre = '"+a+"'";
-            try{
-            Statement stmt = conn.createStatement();
-            rs=stmt.executeQuery(sql);
-            rs.beforeFirst();
-            rs.next();
-            String martes = rs.getString(6);
-            String[] mar=martes.split("-");
-            jComboBox4.setSelectedItem(mar[0]);
-            jComboBox5.setSelectedItem(mar[1]);
-            }catch(Exception e){
-                System.out.println(e);
-            }
-    }
-
-    private void miercoles() {
-            ResultSet rs;
-            Connection conn;
-            conn = conexion.getConnection(); //Para tener conexión a la Base de Datos.
-            String a=(String) jComboBox1.getSelectedItem();
-            String sql = "SELECT * FROM clases WHERE nombre = '"+a+"'";
-            try{
-            Statement stmt = conn.createStatement();
-            rs=stmt.executeQuery(sql);
-            rs.beforeFirst();
-            rs.next();
-            String miercoles = rs.getString(7);
-            String[] mier=miercoles.split("-");
-            jComboBox6.setSelectedItem(mier[0]);
-            jComboBox7.setSelectedItem(mier[1]);
-            }catch(Exception e){
-                System.out.println(e);
-            }
-    }
-
-    private void jueves() {
-            ResultSet rs;
-            Connection conn;
-            conn = conexion.getConnection(); //Para tener conexión a la Base de Datos.
-            String a=(String) jComboBox1.getSelectedItem();
-            String sql = "SELECT * FROM clases WHERE nombre = '"+a+"'";
-            try{
-            Statement stmt = conn.createStatement();
-            rs=stmt.executeQuery(sql);
-            rs.beforeFirst();
-            rs.next();
-                String jueves = rs.getString(8);
-                String[] jue=jueves.split("-");
-                jComboBox8.setSelectedItem(jue[0]);
-                jComboBox9.setSelectedItem(jue[1]);
-            }catch(Exception e){
-                System.out.println(e);
-            }
-    }
-
-    private void viernes() {
-            ResultSet rs;
-            Connection conn;
-            conn = conexion.getConnection(); //Para tener conexión a la Base de Datos.
-            String a=(String) jComboBox1.getSelectedItem();
-            String sql = "SELECT * FROM clases WHERE nombre = '"+a+"'";
-            try{
-            Statement stmt = conn.createStatement();
-            rs=stmt.executeQuery(sql);
-            rs.beforeFirst();
-            rs.next();
-                String viernes = rs.getString(9);
-            String[] vier=viernes.split("-");
-            jComboBox10.setSelectedItem(vier[0]);
-            jComboBox11.setSelectedItem(vier[1]);
-            }catch(Exception e){
-                System.out.println(e);
-            }
-    }
-
-    private void sabado() {
-            ResultSet rs;
-            Connection conn;
-            conn = conexion.getConnection(); //Para tener conexión a la Base de Datos.
-            String a=(String) jComboBox1.getSelectedItem();
-            String sql = "SELECT * FROM clases WHERE nombre = '"+a+"'";
-            try{
-            Statement stmt = conn.createStatement();
-            rs=stmt.executeQuery(sql);
-            rs.beforeFirst();
-            rs.next();
-                String sabado = rs.getString(10);
-            String[] sab=sabado.split("-");
-            jComboBox12.setSelectedItem(sab[0]);
-            jComboBox13.setSelectedItem(sab[1]);
-            }catch(Exception e){
-                System.out.println(e);
-            }
-    }
-
-    private void domig() {
-            ResultSet rs;
-            Connection conn;
-            conn = conexion.getConnection(); //Para tener conexión a la Base de Datos.
-            String a=(String) jComboBox1.getSelectedItem();
-            String sql = "SELECT * FROM clases WHERE nombre = '"+a+"'";
-            try{
-            Statement stmt = conn.createStatement();
-            rs=stmt.executeQuery(sql);
-            rs.beforeFirst();
-            rs.next();
-                String domingo = rs.getString(11);
-            String[] dom=domingo.split("-");
-            jComboBox14.setSelectedItem(dom[0]);
-            jComboBox15.setSelectedItem(dom[1]);
-            }catch(Exception e){
-                System.out.println(e);
-            }
-    }
-
-    private void lunes() {
-            ResultSet rs;
-            Connection conn;
-            conn = conexion.getConnection(); //Para tener conexión a la Base de Datos.
-            String a=(String) jComboBox1.getSelectedItem();
-            String sql = "SELECT * FROM clases WHERE nombre = '"+a+"'";
-            try{
-            Statement stmt = conn.createStatement();
-            rs=stmt.executeQuery(sql);
-            rs.beforeFirst();
-            rs.next();
-                String lunes = rs.getString(5);
-            String[] lun=lunes.split("-");
-            jComboBox2.setSelectedItem(lun[0]);
-            jComboBox3.setSelectedItem(lun[1]);
-            }catch(Exception e){
-                System.out.println(e);
-            }
-    }
 }

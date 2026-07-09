@@ -3,7 +3,7 @@
 	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="105"/>
-	<template><![CDATA["C:\\Users\\obedn\\OneDrive\\Documentos\\NetBeansProjects\\CedArte\\src\\Reportes\\Estilos.jrtx"]]></template>
+	<template><![CDATA[getClass().getResourceAsStream("/Reportes/Estilos.jrtx")]]></template>
 	<parameter name="nombre" class="java.lang.String"/>
 	<queryString>
 		<![CDATA[SELECT
@@ -26,7 +26,7 @@ FROM
 		<band height="79" splitType="Stretch">
 			<image>
 				<reportElement x="0" y="0" width="140" height="79" uuid="00f8c168-64ff-4d1a-aa87-9624c481426e"/>
-				<imageExpression><![CDATA["C:\\Users\\obedn\\OneDrive\\Escritorio\\Estadias\\logo.png"]]></imageExpression>
+				<imageExpression><![CDATA[getClass().getResourceAsStream("/Imagenes/logo.png")]]></imageExpression>
 			</image>
 			<staticText>
 				<reportElement style="Titulo" x="140" y="0" width="662" height="41" uuid="2832b627-8a57-487f-9783-af584db031e0"/>

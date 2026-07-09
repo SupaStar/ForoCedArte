@@ -149,15 +149,20 @@ public class busfich extends javax.swing.JInternalFrame {
     private void alumnos() {
         String nomb=jTextField1.getText();
         DefaultTableModel modelotabla=new DefaultTableModel();
-        ResultSet rs=conexion.getTabla("SELECT * FROM alumnos WHERE nombre LIKE '%"+nomb+"%'");
         modelotabla.setColumnIdentifiers(new Object[]{"Nombre"});
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
         try{
-            while(rs.next()){
-                modelotabla.addRow(new Object[]{rs.getString("nombre")});
+            java.util.List<Alumnos.Alumno> alumnos = session.createQuery("from Alumno where nombre like :nomb", Alumnos.Alumno.class)
+                                                           .setParameter("nomb", "%" + nomb + "%")
+                                                           .list();
+            for (Alumnos.Alumno a : alumnos) {
+                modelotabla.addRow(new Object[]{a.getNombre()});
             }
             jTable1.setModel(modelotabla);
         }catch(Exception e){
             System.out.println(e);
+        } finally {
+            session.close();
         }
     }
         

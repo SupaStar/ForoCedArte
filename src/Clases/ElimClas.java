@@ -103,25 +103,27 @@ public class ElimClas extends javax.swing.JInternalFrame {
         JOptionPane.QUESTION_MESSAGE,null,opciones,"Aceptar");
         if (eleccion == JOptionPane.YES_OPTION)
         {
-            String sql="DELETE from clases WHERE clases . nombre='"+nombre+"'";
+            org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
+            org.hibernate.Transaction tx = null;
             try{
-            Connection cn= conexion.getConnection();
-            PreparedStatement ps= cn.prepareStatement(sql);
-            int n=ps.executeUpdate();
-            cn.close();
-            ps.close();
-            if(n>0){
-            JOptionPane.showMessageDialog(this, "Clase eliminada con exito");
-            jComboBox1.removeAllItems();
-            clases();
+                tx = session.beginTransaction();
+                Clase clase = session.createQuery("from Clase where nombre = :nomb", Clase.class)
+                                     .setParameter("nomb", nombre)
+                                     .uniqueResult();
+                if(clase != null){
+                    session.remove(clase);
+                    tx.commit();
+                    JOptionPane.showMessageDialog(this, "Clase eliminada con exito");
+                    jComboBox1.removeAllItems();
+                    clases();
+                }
+            }catch(Exception e){
+                if (tx != null) tx.rollback();
+                JOptionPane.showMessageDialog(this, "Por favor selecciona una clase");
+                System.out.println(e);
+            } finally {
+                session.close();
             }
-        }catch(Exception e){
-            JOptionPane.showMessageDialog(this, "Por favor selecciona una clase");
-            System.out.println(e);
-        }
-        }
-        else{
-            
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
@@ -135,20 +137,16 @@ public class ElimClas extends javax.swing.JInternalFrame {
 
     private void clases() {
         jComboBox1.addItem("Selecciona una clase");
-        Connection conn;
-        conn = conexion.getConnection(); //Para tener conexión a la Base de Datos.
-        ResultSet rs;
-        String sql="SELECT * FROM clases";
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
         try {
-            Statement sqls=conn.prepareStatement(sql);
-            rs=sqls.executeQuery(sql);
-            
-            while(rs.next()){
-                jComboBox1.addItem(rs.getString("nombre"));
-                
+            java.util.List<Clase> clases = session.createQuery("from Clase", Clase.class).list();
+            for(Clase c : clases){
+                jComboBox1.addItem(c.getNombre());
             }
-        } catch (SQLException e) {
-            System.out.println(e);;
+        } catch (Exception e) {
+            System.out.println(e);
+        } finally {
+            session.close();
         }
     }
 }

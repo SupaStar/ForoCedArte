@@ -189,21 +189,21 @@ public class NuevoProf extends javax.swing.JInternalFrame {
         ante=jTextArea1.getText();
         clase=(String) jComboBox1.getSelectedItem();
         notas=jTextArea2.getText();
-        Connection conn = conexion.getConnection();
-        String sql="INSERT into profesores(id_prof,nombre,numtel,correo,direccion,antecedentes,carrera,clase,notas) values(?,?,?,?,?,?,?,?,?) ";
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
+        org.hibernate.Transaction tx = null;
         try{
-            PreparedStatement pst  = conn.prepareStatement(sql);
-            pst.setString(1, null);
-            pst.setString(2, nombre);
-            pst.setString(3, tel);
-            pst.setString(4, correo);
-            pst.setString(5, direccion);
-            pst.setString(6, ante);
-            pst.setString(7, carre);
-            pst.setString(8, clase);
-            pst.setString(9, notas);
-            int n=pst.executeUpdate();
-            if(n>0){
+            tx = session.beginTransaction();
+            Profesor profesor = new Profesor();
+            profesor.setNombre(nombre);
+            profesor.setNumtel(tel);
+            profesor.setCorreo(correo);
+            profesor.setDireccion(direccion);
+            profesor.setAntecedentes(ante);
+            profesor.setCarrera(carre);
+            profesor.setClase(clase);
+            profesor.setNotas(notas);
+            session.persist(profesor);
+            tx.commit();
             jTextField1.setText("");
             jTextField2.setText("");
             jTextField3.setText("");
@@ -213,10 +213,12 @@ public class NuevoProf extends javax.swing.JInternalFrame {
             jTextArea2.setText("");
             jComboBox1.setSelectedIndex(0);
             JOptionPane.showMessageDialog(this, "Profesor registrado con exito");
-            }
         }catch(Exception e){
+            if (tx != null) tx.rollback();
             System.out.println(e);
             JOptionPane.showMessageDialog(this, "Por favor llenar todos los campos requeridos");
+        } finally {
+            session.close();
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
@@ -245,20 +247,16 @@ public class NuevoProf extends javax.swing.JInternalFrame {
     // End of variables declaration//GEN-END:variables
 
     private void añadirclascmbx() {
-        Connection conn;
-        conn = conexion.getConnection(); //Para tener conexión a la Base de Datos.
-        ResultSet rs;
-        String sql="SELECT * FROM clases";
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
         try {
-            Statement sqls=conn.prepareStatement(sql);
-            rs=sqls.executeQuery(sql);
-            
-            while(rs.next()){
-                jComboBox1.addItem(rs.getString("nombre"));
-                
+            java.util.List<Clases.Clase> clases = session.createQuery("from Clase", Clases.Clase.class).list();
+            for (Clases.Clase c : clases) {
+                jComboBox1.addItem(c.getNombre());
             }
-        } catch (SQLException e) {
-            System.out.println(e);;
+        } catch (Exception e) {
+            System.out.println(e);
+        } finally {
+            session.close();
         }
     }
 }

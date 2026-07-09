@@ -113,25 +113,24 @@ public class Nuevoalu extends javax.swing.JInternalFrame {
     // End of variables declaration//GEN-END:variables
 
     private void agregar() {
-        String sql,nombre,edad,clases="";
+        String nombre,edad,clases="";
         nombre=jTextField1.getText();
         edad=jTextField2.getText();
-        Connection conn = conexion.getConnection();
-        sql="INSERT into alumnos (id_alum,nombre,edad,clases) values(?,?,?,?)";
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
+        org.hibernate.Transaction tx = null;
         try{
-            PreparedStatement pst  = conn.prepareStatement(sql);
-            pst.setString(1, null);
-            pst.setString(2, nombre);
-            pst.setString(3, edad);
-            pst.setString(4, clases);
-            int n=pst.executeUpdate();
-            if(n>0){
+            tx = session.beginTransaction();
+            Alumno alumno = new Alumno(nombre, edad, clases);
+            session.persist(alumno);
+            tx.commit();
             jTextField1.setText("");
             jTextField2.setText("");
             JOptionPane.showMessageDialog(this, "Alumno registrado con exito");
-            }
         }catch(Exception e){
+            if (tx != null) tx.rollback();
             System.out.println(e);
+        } finally {
+            session.close();
         }
     }
 

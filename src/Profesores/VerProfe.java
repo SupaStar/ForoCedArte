@@ -193,18 +193,32 @@ public class VerProfe extends javax.swing.JInternalFrame {
         ante=jTextArea1.getText();
         clase=(String) jComboBox1.getSelectedItem();
         notas=jTextArea2.getText();
-        String sql="UPDATE profesores SET nombre='"+nombre+"', numtel = '"+tel+"' ,correo='"+correo+"' ,direccion='"+direccion+"' ,antecedentes='"+ante+"' ,carrera='"+carre+"' ,clase='"+clase+"' ,notas='"+notas+"' WHERE nombre='"+nombre+"' ";
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
+        org.hibernate.Transaction tx = null;
         try{
-            Connection cn= conexion.getConnection();
-            PreparedStatement ps= cn.prepareStatement(sql);
-            int n=ps.executeUpdate();
-            cn.close();
-            ps.close();
-            if(n>0){
-            JOptionPane.showMessageDialog(this, "Profesor modificado con exito");
+            tx = session.beginTransaction();
+            Profesor profesor = session.createQuery("from Profesor where nombre = :nomb", Profesor.class)
+                                       .setParameter("nomb", nombre)
+                                       .uniqueResult();
+            if(profesor != null){
+                profesor.setNumtel(String.valueOf(tel));
+                profesor.setCorreo(correo);
+                profesor.setDireccion(direccion);
+                profesor.setAntecedentes(ante);
+                profesor.setCarrera(carre);
+                profesor.setClase(clase);
+                profesor.setNotas(notas);
+                session.merge(profesor);
+                tx.commit();
+                JOptionPane.showMessageDialog(this, "Profesor modificado con exito");
+            } else {
+                JOptionPane.showMessageDialog(this, "Profesor no encontrado");
             }
         }catch(Exception e){
+            if (tx != null) tx.rollback();
             System.out.println(e);
+        } finally {
+            session.close();
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
@@ -234,20 +248,16 @@ public class VerProfe extends javax.swing.JInternalFrame {
 
     private void clases() {
         jComboBox1.addItem("Selecciona una clase");
-        Connection conn;
-        conn = conexion.getConnection(); //Para tener conexión a la Base de Datos.
-        ResultSet rs;
-        String sql="SELECT * FROM clases";
+        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
         try {
-            Statement sqls=conn.prepareStatement(sql);
-            rs=sqls.executeQuery(sql);
-            
-            while(rs.next()){
-                jComboBox1.addItem(rs.getString("nombre"));
-                
+            java.util.List<Clases.Clase> clases = session.createQuery("from Clase", Clases.Clase.class).list();
+            for (Clases.Clase c : clases) {
+                jComboBox1.addItem(c.getNombre());
             }
-        } catch (SQLException e) {
-            System.out.println(e);;
+        } catch (Exception e) {
+            System.out.println(e);
+        } finally {
+            session.close();
         }
     }
 }
