@@ -46,4 +46,41 @@ public class Conexion {
         }
         return result_set;
     }
+
+    public static void ejecutarMigraciones() {
+        Connection conn = getConnection();
+        if (conn == null) return;
+        try (Statement stmt = conn.createStatement()) {
+            // Check & Add 'activo' in 'alumnos'
+            if (!columnaExiste(conn, "alumnos", "activo")) {
+                stmt.executeUpdate("ALTER TABLE alumnos ADD COLUMN activo TINYINT(1) DEFAULT 1 NOT NULL");
+                stmt.executeUpdate("UPDATE alumnos SET activo = 1");
+                System.out.println("Migración: Columna 'activo' agregada y activada en 'alumnos'.");
+            }
+            // Check & Add 'activo' in 'clases'
+            if (!columnaExiste(conn, "clases", "activo")) {
+                stmt.executeUpdate("ALTER TABLE clases ADD COLUMN activo TINYINT(1) DEFAULT 1 NOT NULL");
+                stmt.executeUpdate("UPDATE clases SET activo = 1");
+                System.out.println("Migración: Columna 'activo' agregada y activada en 'clases'.");
+            }
+            // Check & Add 'activo' in 'profesores'
+            if (!columnaExiste(conn, "profesores", "activo")) {
+                stmt.executeUpdate("ALTER TABLE profesores ADD COLUMN activo TINYINT(1) DEFAULT 1 NOT NULL");
+                stmt.executeUpdate("UPDATE profesores SET activo = 1");
+                System.out.println("Migración: Columna 'activo' agregada y activada en 'profesores'.");
+            }
+        } catch (SQLException e) {
+            System.err.println("Error al ejecutar migraciones: " + e.getMessage());
+        }
+    }
+
+    private static boolean columnaExiste(Connection conn, String tabla, String columna) {
+        String sql = "SHOW COLUMNS FROM " + tabla + " LIKE '" + columna + "'";
+        try (Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            return rs.next();
+        } catch (SQLException e) {
+            return false;
+        }
+    }
 }

@@ -6,9 +6,13 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.Where;
 
 @Entity
 @Table(name = "alumnos")
+@SQLDelete(sql = "UPDATE alumnos SET activo = false WHERE id_alum = ?")
+@Where(clause = "activo = 1")
 public class Alumno {
 
     @Id
@@ -25,6 +29,9 @@ public class Alumno {
     @Column(name = "clases", nullable = false)
     private String clases;
 
+    @Column(name = "activo", nullable = false)
+    private boolean activo = true;
+
     public Alumno() {
     }
 
@@ -32,6 +39,7 @@ public class Alumno {
         this.nombre = nombre;
         this.edad = edad;
         this.clases = clases;
+        this.activo = true;
     }
 
     public int getIdAlum() {
@@ -64,5 +72,13 @@ public class Alumno {
 
     public void setClases(String clases) {
         this.clases = clases;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
     }
 }

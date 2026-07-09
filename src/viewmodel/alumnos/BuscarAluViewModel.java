@@ -46,4 +46,31 @@ public class BuscarAluViewModel {
         }
         return clases_array;
     }
+
+    /**
+     * Devuelve la lista de clases asignadas al alumno como List<String>.
+     * Soporta N clases sin límite fijo.
+     */
+    public List<String> obtenerListaClasesAlumno(String nombre_alumno) {
+        List<String> clases_lista = new ArrayList<>();
+        Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
+        try {
+            Alumno alumno = session.createQuery("from Alumno where nombre = :nomb", Alumno.class)
+                                   .setParameter("nomb", nombre_alumno)
+                                   .uniqueResult();
+            if (alumno != null && alumno.getClases() != null && !alumno.getClases().isEmpty()) {
+                String[] split_clases = alumno.getClases().split(",", -1);
+                for (String c : split_clases) {
+                    if (c != null && !c.isBlank()) {
+                        clases_lista.add(c.trim());
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.out.println(e);
+        } finally {
+            session.close();
+        }
+        return clases_lista;
+    }
 }

@@ -27,6 +27,9 @@ public class HibernateUtil {
             cfg.addAnnotatedClass(Clase.class);
             cfg.addAnnotatedClass(Profesor.class);
 
+            // Run database migrations before building the session factory
+            Conexion.ejecutarMigraciones();
+
             return cfg.buildSessionFactory();
         } catch (Throwable ex) {
             System.err.println("Initial SessionFactory creation failed. " + ex);

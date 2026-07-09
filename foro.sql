@@ -34,7 +34,8 @@ CREATE TABLE `alumnos` (
   `id_alum` int(11) NOT NULL,
   `nombre` varchar(100) NOT NULL,
   `edad` varchar(10) NOT NULL,
-  `clases` varchar(200) NOT NULL
+  `clases` varchar(200) NOT NULL,
+  `activo` tinyint(1) NOT NULL DEFAULT '1'
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 -- --------------------------------------------------------
@@ -54,7 +55,8 @@ CREATE TABLE `clases` (
   `jueves` varchar(20) NOT NULL,
   `viernes` varchar(20) NOT NULL,
   `sabado` varchar(20) NOT NULL,
-  `domingo` varchar(20) NOT NULL
+  `domingo` varchar(20) NOT NULL,
+  `activo` tinyint(1) NOT NULL DEFAULT '1'
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 -- --------------------------------------------------------
@@ -72,7 +74,8 @@ CREATE TABLE `profesores` (
   `antecedentes` text NOT NULL,
   `carrera` varchar(100) NOT NULL,
   `clase` varchar(100) NOT NULL,
-  `notas` text NOT NULL
+  `notas` text NOT NULL,
+  `activo` tinyint(1) NOT NULL DEFAULT '1'
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 --

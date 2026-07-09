@@ -7,9 +7,13 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.Where;
 
 @Entity
 @Table(name = "profesores")
+@SQLDelete(sql = "UPDATE profesores SET activo = false WHERE id_prof = ?")
+@Where(clause = "activo = 1")
 public class Profesor {
 
     @Id
@@ -42,6 +46,9 @@ public class Profesor {
     @Lob
     @Column(name = "notas", nullable = false)
     private String notas;
+
+    @Column(name = "activo", nullable = false)
+    private boolean activo = true;
 
     public Profesor() {
     }
@@ -116,5 +123,13 @@ public class Profesor {
 
     public void setNotas(String notas) {
         this.notas = notas;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
     }
 }

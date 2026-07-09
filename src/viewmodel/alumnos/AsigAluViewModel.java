@@ -31,6 +31,26 @@ public class AsigAluViewModel {
         return nombres_clases;
     }
 
+    public List<String> obtenerListaClasesAlumno(String nombre_alumno) {
+        List<String> clases_lista = new ArrayList<>();
+        Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
+        try {
+            Alumno alumno = session.createQuery("from Alumno where nombre = :nomb", Alumno.class)
+                                   .setParameter("nomb", nombre_alumno)
+                                   .uniqueResult();
+            if (alumno != null && alumno.getClases() != null && !alumno.getClases().isEmpty()) {
+                for (String c : alumno.getClases().split(",", -1)) {
+                    if (c != null && !c.isBlank()) clases_lista.add(c.trim());
+                }
+            }
+        } catch (Exception e) {
+            System.out.println(e);
+        } finally {
+            session.close();
+        }
+        return clases_lista;
+    }
+
     public void asignarClases(String nombre_alumno, String clases_concatenadas, Callback callback) {
         if (nombre_alumno == null || nombre_alumno.trim().isEmpty()) {
             callback.onError("Alumno no especificado");
