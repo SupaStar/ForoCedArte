@@ -1,16 +1,9 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-package Alumnos;
+package view.alumnos;
 
-import Conexion.conexion;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import model.alumnos.Alumno;
+import viewmodel.alumnos.AsigAluViewModel;
+
+import java.util.List;
 import javax.swing.JOptionPane;
 
 /**
@@ -19,14 +12,15 @@ import javax.swing.JOptionPane;
  */
 public class AsigAlu extends javax.swing.JInternalFrame {
 
+    private final AsigAluViewModel view_model = new AsigAluViewModel();
+
     /**
      * Creates new form AsigAlu
      */
     public AsigAlu() {
         initComponents();
-        check();
-        combos();
-        clases();
+        inicializar_combos_vacios();
+        cargar_clases_disponibles();
     }
 
     /**
@@ -125,38 +119,7 @@ public class AsigAlu extends javax.swing.JInternalFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton7ActionPerformed
-        String c1="",c2="",c3="",c4="",c5="",c6="",c7="",clases;
-        String nombre;
-        nombre=jLabel2.getText();
-            c1=String.valueOf(jComboBox1.getSelectedItem());
-            c2=(String) jComboBox2.getSelectedItem();
-            c3=(String) jComboBox3.getSelectedItem();
-            c4=(String) jComboBox4.getSelectedItem();
-            c5=(String) jComboBox5.getSelectedItem();
-            c6=(String) jComboBox6.getSelectedItem();
-            c7=(String) jComboBox7.getSelectedItem();
-        clases=c1+","+c2+","+c3+","+c4+","+c5+","+c6+","+c7;
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        org.hibernate.Transaction tx = null;
-        try{
-            tx = session.beginTransaction();
-            Alumno alumno = session.createQuery("from Alumno where nombre = :nomb", Alumno.class)
-                                   .setParameter("nomb", nombre)
-                                   .uniqueResult();
-            if(alumno != null){
-                alumno.setClases(clases);
-                session.merge(alumno);
-                tx.commit();
-                JOptionPane.showMessageDialog(this, "Clases asignadas");
-            } else {
-                JOptionPane.showMessageDialog(this, "Alumno no encontrado");
-            }
-        }catch(Exception e){
-            if (tx != null) tx.rollback();
-            System.out.println(e);
-        } finally {
-            session.close();
-        }
+        asignar();
     }//GEN-LAST:event_jButton7ActionPerformed
 
 
@@ -174,8 +137,7 @@ public class AsigAlu extends javax.swing.JInternalFrame {
     private javax.swing.JLabel jLabel4;
     // End of variables declaration//GEN-END:variables
 
-
-    private void check() {
+    private void inicializar_combos_vacios() {
         jComboBox1.addItem("");
         jComboBox2.addItem("");
         jComboBox3.addItem("");
@@ -185,29 +147,41 @@ public class AsigAlu extends javax.swing.JInternalFrame {
         jComboBox7.addItem("");
     }
 
-    private void combos() {
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        try {
-            java.util.List<Clases.Clase> clases = session.createQuery("from Clase", Clases.Clase.class).list();
-            for (Clases.Clase c : clases) {
-                jComboBox1.addItem(c.getNombre());
-                jComboBox2.addItem(c.getNombre());
-                jComboBox3.addItem(c.getNombre());
-                jComboBox4.addItem(c.getNombre());
-                jComboBox5.addItem(c.getNombre());
-                jComboBox6.addItem(c.getNombre());
-                jComboBox7.addItem(c.getNombre());
-            }
-        } catch (Exception e) {
-            System.out.println(e);
-        } finally {
-            session.close();
+    private void cargar_clases_disponibles() {
+        List<String> nombres_clases = view_model.obtenerNombresClases();
+        for (String nombre : nombres_clases) {
+            jComboBox1.addItem(nombre);
+            jComboBox2.addItem(nombre);
+            jComboBox3.addItem(nombre);
+            jComboBox4.addItem(nombre);
+            jComboBox5.addItem(nombre);
+            jComboBox6.addItem(nombre);
+            jComboBox7.addItem(nombre);
         }
     }
 
-    private void clases() {
+    private void asignar() {
+        String c1 = String.valueOf(jComboBox1.getSelectedItem());
+        String c2 = (String) jComboBox2.getSelectedItem();
+        String c3 = (String) jComboBox3.getSelectedItem();
+        String c4 = (String) jComboBox4.getSelectedItem();
+        String c5 = (String) jComboBox5.getSelectedItem();
+        String c6 = (String) jComboBox6.getSelectedItem();
+        String c7 = (String) jComboBox7.getSelectedItem();
         
-    }
+        String clases_concatenadas = c1 + "," + c2 + "," + c3 + "," + c4 + "," + c5 + "," + c6 + "," + c7;
+        String nombre_alumno = jLabel2.getText();
 
-    
+        view_model.asignarClases(nombre_alumno, clases_concatenadas, new AsigAluViewModel.Callback() {
+            @Override
+            public void onSuccess(String mensaje) {
+                JOptionPane.showMessageDialog(AsigAlu.this, mensaje);
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                JOptionPane.showMessageDialog(AsigAlu.this, mensaje);
+            }
+        });
+    }
 }

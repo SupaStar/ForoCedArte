@@ -3,11 +3,11 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package Clases;
+package view.clases;
 
-import Conexion.conexion;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
+import viewmodel.clases.NuevaClaseViewModel;
+
+
 import javax.swing.JOptionPane;
 
 /**
@@ -15,6 +15,8 @@ import javax.swing.JOptionPane;
  * @author obedn
  */
 public class NuevaClase extends javax.swing.JInternalFrame {
+
+    private final NuevaClaseViewModel view_model = new NuevaClaseViewModel();
 
     /**
      * Creates new form NuevaClase
@@ -488,12 +490,17 @@ public class NuevaClase extends javax.swing.JInternalFrame {
     }
 
     private void agregar() {
-        String nombre,dias,horas;
-        int costo;
-        String lune = "",mart="",mierc="",juev="",viern="",saba="",domi="";
-        String lun = "",mar = "",mier = "",jue = "",vier = "",sab = "",dom = "";
-        nombre=jTextField1.getText();
-        costo=Integer.parseInt(jTextField2.getText());
+        String nombre_clase = jTextField1.getText();
+        int costo_clase = 0;
+        try {
+            costo_clase = Integer.parseInt(jTextField2.getText());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "El costo debe ser un numero valido");
+            return;
+        }
+        
+        String lune = "", mart = "", mierc = "", juev = "", viern = "", saba = "", domi = "";
+        String lun = "", mar = "", mier = "", jue = "", vier = "", sab = "", dom = "";
         if(jCheckBox1.isSelected()){
             lun="Lunes";
             lune=jComboBox1.getSelectedItem()+"-"+jComboBox2.getSelectedItem();
@@ -522,55 +529,42 @@ public class NuevaClase extends javax.swing.JInternalFrame {
             dom="Domingo";
             domi=jComboBox13.getSelectedItem()+"-"+jComboBox14.getSelectedItem();
         }
-        dias=lun+","+mar+","+mier+","+jue+","+vier+","+sab+","+dom;
-        Clase clase = new Clase();
-        clase.setNombre(nombre);
-        clase.setCosto(costo);
-        clase.setDias(dias);
-        clase.setLunes(lune);
-        clase.setMartes(mart);
-        clase.setMiercoles(mierc);
-        clase.setJueves(juev);
-        clase.setViernes(viern);
-        clase.setSabado(saba);
-        clase.setDomingo(domi);
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        org.hibernate.Transaction tx = null;
-        try{
-            tx = session.beginTransaction();
-            session.persist(clase);
-            tx.commit();
-            jTextField1.setText("");
-            jTextField2.setText("");
-            jCheckBox1.setSelected(false);
-            jCheckBox2.setSelected(false);
-            jCheckBox3.setSelected(false);
-            jCheckBox4.setSelected(false);
-            jCheckBox5.setSelected(false);
-            jCheckBox6.setSelected(false);
-            jCheckBox7.setSelected(false);
-            jComboBox1.setSelectedIndex(0);
-            jComboBox2.setSelectedIndex(0);
-            jComboBox3.setSelectedIndex(0);
-            jComboBox4.setSelectedIndex(0);
-            jComboBox5.setSelectedIndex(0);
-            jComboBox6.setSelectedIndex(0);
-            jComboBox7.setSelectedIndex(0);
-            jComboBox8.setSelectedIndex(0);
-            jComboBox9.setSelectedIndex(0);
-            jComboBox10.setSelectedIndex(0);
-            jComboBox11.setSelectedIndex(0);
-            jComboBox12.setSelectedIndex(0);
-            jComboBox13.setSelectedIndex(0);
-            jComboBox14.setSelectedIndex(0);
-            JOptionPane.showMessageDialog(this, "Clase guardada con exito");
-            Botones();
-        }catch(Exception e){
-            if (tx != null) tx.rollback();
-            JOptionPane.showMessageDialog(this, "Por favor llenar todos los campos requeridos");
-            System.out.println(e);
-        } finally {
-            session.close();
-        }
+        String dias_clase = lun+","+mar+","+mier+","+jue+","+vier+","+sab+","+dom;
+
+        view_model.agregarClase(nombre_clase, costo_clase, dias_clase, lune, mart, mierc, juev, viern, saba, domi, new NuevaClaseViewModel.Callback() {
+            @Override
+            public void onSuccess(String mensaje) {
+                jTextField1.setText("");
+                jTextField2.setText("");
+                jCheckBox1.setSelected(false);
+                jCheckBox2.setSelected(false);
+                jCheckBox3.setSelected(false);
+                jCheckBox4.setSelected(false);
+                jCheckBox5.setSelected(false);
+                jCheckBox6.setSelected(false);
+                jCheckBox7.setSelected(false);
+                jComboBox1.setSelectedIndex(0);
+                jComboBox2.setSelectedIndex(0);
+                jComboBox3.setSelectedIndex(0);
+                jComboBox4.setSelectedIndex(0);
+                jComboBox5.setSelectedIndex(0);
+                jComboBox6.setSelectedIndex(0);
+                jComboBox7.setSelectedIndex(0);
+                jComboBox8.setSelectedIndex(0);
+                jComboBox9.setSelectedIndex(0);
+                jComboBox10.setSelectedIndex(0);
+                jComboBox11.setSelectedIndex(0);
+                jComboBox12.setSelectedIndex(0);
+                jComboBox13.setSelectedIndex(0);
+                jComboBox14.setSelectedIndex(0);
+                JOptionPane.showMessageDialog(NuevaClase.this, mensaje);
+                Botones();
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                JOptionPane.showMessageDialog(NuevaClase.this, mensaje);
+            }
+        });
     }
 }

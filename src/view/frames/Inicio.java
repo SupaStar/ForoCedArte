@@ -1,15 +1,17 @@
-package Frames;
+package view.frames;
 
-import Alumnos.BuscarAlu;
-import Clases.NuevaClase;
-import Profesores.NuevoProf;
-import Alumnos.Nuevoalu;
-import Clases.ElimClas;
-import Alumnos.VerAlu;
-import Clases.VerClas;
-import Pagos.busfich;
-import Profesores.VerProfe;
-import Profesores.busqueda;
+import model.profesores.Profesor;
+
+import view.alumnos.BuscarAlu;
+import view.clases.NuevaClase;
+import view.profesores.NuevoProf;
+import view.alumnos.NuevoAlu;
+import view.clases.ElimClas;
+import view.alumnos.VerAlu;
+import view.clases.VerClas;
+import view.pagos.BusFich;
+import view.profesores.VerProfe;
+import view.profesores.Busqueda;
 import javax.swing.JOptionPane;
 import java.awt.Image;
 import java.awt.Graphics;
@@ -255,10 +257,10 @@ public class Inicio extends javax.swing.JFrame {
     }//GEN-LAST:event_jMprofAnadirActionPerformed
 
     private void jMalumAnadirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMalumAnadirActionPerformed
-        Nuevoalu nal=new Nuevoalu();
-        jDesktopPane1.add(nal);
-        nal.toFront();
-        nal.setVisible(true);
+        NuevoAlu nuevo_alu_view = new NuevoAlu();
+        jDesktopPane1.add(nuevo_alu_view);
+        nuevo_alu_view.toFront();
+        nuevo_alu_view.setVisible(true);
     }//GEN-LAST:event_jMalumAnadirActionPerformed
 
     private void jMclasNuevaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMclasNuevaActionPerformed
@@ -269,10 +271,10 @@ public class Inicio extends javax.swing.JFrame {
     }//GEN-LAST:event_jMclasNuevaActionPerformed
 
     private void jMprofVerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMprofVerActionPerformed
-        busqueda busq=new busqueda();
-        jDesktopPane1.add(busq);
-        busq.toFront();
-        busq.setVisible(true);
+        Busqueda busqueda_view = new Busqueda();
+        jDesktopPane1.add(busqueda_view);
+        busqueda_view.toFront();
+        busqueda_view.setVisible(true);
     }//GEN-LAST:event_jMprofVerActionPerformed
 
     private void jMalumVerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMalumVerActionPerformed
@@ -323,9 +325,9 @@ public class Inicio extends javax.swing.JFrame {
     }//GEN-LAST:event_jMhoraEditarActionPerformed
 
     private void jMenuItem1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem1ActionPerformed
-        busfich busq=new busfich();
-        jDesktopPane1.add(busq);
-        busq.show();
+        BusFich busfich_view = new BusFich();
+        jDesktopPane1.add(busfich_view);
+        busfich_view.show();
     }//GEN-LAST:event_jMenuItem1ActionPerformed
 
     /**

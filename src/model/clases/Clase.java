@@ -1,4 +1,4 @@
-package Clases;
+package model.clases;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

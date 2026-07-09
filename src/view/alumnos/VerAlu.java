@@ -1,15 +1,8 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-package Alumnos;
+package view.alumnos;
 
-import Conexion.conexion;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Statement;
+import viewmodel.alumnos.VerAluViewModel;
+
+import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
@@ -18,7 +11,9 @@ import javax.swing.table.DefaultTableModel;
  * @author obedn
  */
 public class VerAlu extends javax.swing.JInternalFrame {
-        DefaultTableModel modeloTabla;
+
+    private final VerAluViewModel view_model = new VerAluViewModel();
+
     /**
      * Creates new form VerAlu
      */
@@ -113,33 +108,27 @@ public class VerAlu extends javax.swing.JInternalFrame {
     }//GEN-LAST:event_jTextField1KeyPressed
 
     private void jTable1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jTable1MouseClicked
-        Object [] opciones ={"Aceptar","Cancelar"};
-        int seleccion=jTable1.rowAtPoint(evt.getPoint());
-        String nomb = String.valueOf(jTable1.getValueAt(seleccion, 0));
-        int eleccion = JOptionPane.showOptionDialog(rootPane,"¿Realmente deseas al alumno?","Mensaje de Confirmacion",
-        JOptionPane.YES_NO_OPTION,
-        JOptionPane.QUESTION_MESSAGE,null,opciones,"Aceptar");
-        if (eleccion == JOptionPane.YES_OPTION)
-        {
-            org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-            org.hibernate.Transaction tx = null;
-            try{
-                tx = session.beginTransaction();
-                Alumno alumno = session.createQuery("from Alumno where nombre = :nomb", Alumno.class)
-                                       .setParameter("nomb", nomb)
-                                       .uniqueResult();
-                if(alumno != null){
-                    session.remove(alumno);
-                    tx.commit();
-                    JOptionPane.showMessageDialog(this, "Alumno eliminado");
+        Object[] opciones = {"Aceptar", "Cancelar"};
+        int seleccion = jTable1.rowAtPoint(evt.getPoint());
+        String nombre_alumno = String.valueOf(jTable1.getValueAt(seleccion, 0));
+        
+        int eleccion = JOptionPane.showOptionDialog(rootPane, "¿Realmente deseas eliminar al alumno?", "Mensaje de Confirmacion",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE, null, opciones, "Aceptar");
+                
+        if (eleccion == JOptionPane.YES_OPTION) {
+            view_model.eliminarAlumno(nombre_alumno, new VerAluViewModel.Callback() {
+                @Override
+                public void onSuccess(String mensaje) {
+                    JOptionPane.showMessageDialog(VerAlu.this, mensaje);
                     tabla();
                 }
-            }catch(Exception e){
-                if (tx != null) tx.rollback();
-                System.out.println(e);
-            } finally {
-                session.close();
-            }  
+
+                @Override
+                public void onError(String mensaje) {
+                    JOptionPane.showMessageDialog(VerAlu.this, mensaje);
+                }
+            });
         }
     }//GEN-LAST:event_jTable1MouseClicked
 
@@ -153,22 +142,14 @@ public class VerAlu extends javax.swing.JInternalFrame {
     // End of variables declaration//GEN-END:variables
 
     private void tabla() {
-        String nomb=jTextField1.getText();
-        DefaultTableModel modelotabla=new DefaultTableModel();
-        modelotabla.setColumnIdentifiers(new Object[]{"Nombre"});
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        try{
-            java.util.List<Alumno> alumnos = session.createQuery("from Alumno where nombre like :nomb", Alumno.class)
-                                                   .setParameter("nomb", "%" + nomb + "%")
-                                                   .list();
-            for (Alumno a : alumnos) {
-                modelotabla.addRow(new Object[]{a.getNombre()});
-            }
-            jTable1.setModel(modelotabla);
-        }catch(Exception e){
-            System.out.println(e);
-        } finally {
-            session.close();
+        String filtro_nombre = jTextField1.getText();
+        DefaultTableModel modelo_tabla = new DefaultTableModel();
+        modelo_tabla.setColumnIdentifiers(new Object[]{"Nombre"});
+        
+        List<String> nombres_alumnos = view_model.buscarNombresAlumnos(filtro_nombre);
+        for (String nombre : nombres_alumnos) {
+            modelo_tabla.addRow(new Object[]{nombre});
         }
+        jTable1.setModel(modelo_tabla);
     }
 }

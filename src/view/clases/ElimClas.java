@@ -1,16 +1,9 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-package Clases;
+package view.clases;
 
-import Conexion.conexion;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import model.clases.Clase;
+import viewmodel.clases.ElimClasViewModel;
+
+import java.util.List;
 import javax.swing.JOptionPane;
 
 /**
@@ -19,13 +12,14 @@ import javax.swing.JOptionPane;
  */
 public class ElimClas extends javax.swing.JInternalFrame {
 
+    private final ElimClasViewModel view_model = new ElimClasViewModel();
+
     /**
      * Creates new form EliimClas
      */
     public ElimClas() {
         initComponents();
-        
-        clases();
+        cargar_clases();
     }
 
     /**
@@ -96,34 +90,27 @@ public class ElimClas extends javax.swing.JInternalFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        Object [] opciones ={"Aceptar","Cancelar"};
-        String nombre=(String) jComboBox1.getSelectedItem();
-        int eleccion = JOptionPane.showOptionDialog(rootPane,"¿Realmente deseas eliminar la clase?","Mensaje de Confirmacion",
-        JOptionPane.YES_NO_OPTION,
-        JOptionPane.QUESTION_MESSAGE,null,opciones,"Aceptar");
-        if (eleccion == JOptionPane.YES_OPTION)
-        {
-            org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-            org.hibernate.Transaction tx = null;
-            try{
-                tx = session.beginTransaction();
-                Clase clase = session.createQuery("from Clase where nombre = :nomb", Clase.class)
-                                     .setParameter("nomb", nombre)
-                                     .uniqueResult();
-                if(clase != null){
-                    session.remove(clase);
-                    tx.commit();
-                    JOptionPane.showMessageDialog(this, "Clase eliminada con exito");
+        Object[] opciones = {"Aceptar", "Cancelar"};
+        String nombre_clase = (String) jComboBox1.getSelectedItem();
+        
+        int eleccion = JOptionPane.showOptionDialog(rootPane, "¿Realmente deseas eliminar la clase?", "Mensaje de Confirmacion",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE, null, opciones, "Aceptar");
+                
+        if (eleccion == JOptionPane.YES_OPTION) {
+            view_model.eliminarClase(nombre_clase, new ElimClasViewModel.Callback() {
+                @Override
+                public void onSuccess(String mensaje) {
+                    JOptionPane.showMessageDialog(ElimClas.this, mensaje);
                     jComboBox1.removeAllItems();
-                    clases();
+                    cargar_clases();
                 }
-            }catch(Exception e){
-                if (tx != null) tx.rollback();
-                JOptionPane.showMessageDialog(this, "Por favor selecciona una clase");
-                System.out.println(e);
-            } finally {
-                session.close();
-            }
+
+                @Override
+                public void onError(String mensaje) {
+                    JOptionPane.showMessageDialog(ElimClas.this, mensaje);
+                }
+            });
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
@@ -135,18 +122,11 @@ public class ElimClas extends javax.swing.JInternalFrame {
     private javax.swing.JLabel jLabel2;
     // End of variables declaration//GEN-END:variables
 
-    private void clases() {
+    private void cargar_clases() {
         jComboBox1.addItem("Selecciona una clase");
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        try {
-            java.util.List<Clase> clases = session.createQuery("from Clase", Clase.class).list();
-            for(Clase c : clases){
-                jComboBox1.addItem(c.getNombre());
-            }
-        } catch (Exception e) {
-            System.out.println(e);
-        } finally {
-            session.close();
+        List<String> nombres_clases = view_model.obtenerNombresClases();
+        for (String nombre : nombres_clases) {
+            jComboBox1.addItem(nombre);
         }
     }
 }

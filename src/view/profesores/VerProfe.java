@@ -3,21 +3,21 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package Profesores;
+package view.profesores;
 
-import Conexion.conexion;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import model.clases.Clase;
+import viewmodel.profesores.VerProfeViewModel;
+
 import javax.swing.JOptionPane;
+import java.util.List;
 
 /**
  *
  * @author obedn
  */
 public class VerProfe extends javax.swing.JInternalFrame {
+
+    private final VerProfeViewModel view_model = new VerProfeViewModel();
 
     /**
      * Creates new form VerProfe
@@ -183,43 +183,27 @@ public class VerProfe extends javax.swing.JInternalFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        String nombre,correo,direccion,ante,clase,notas,carre;
-        int tel;
-        nombre=jTextField1.getText();
-        tel=Integer.parseInt(jTextField2.getText());
-        correo=jTextField3.getText();
-        direccion=jTextField4.getText();
-        carre=jTextField5.getText();
-        ante=jTextArea1.getText();
-        clase=(String) jComboBox1.getSelectedItem();
-        notas=jTextArea2.getText();
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        org.hibernate.Transaction tx = null;
-        try{
-            tx = session.beginTransaction();
-            Profesor profesor = session.createQuery("from Profesor where nombre = :nomb", Profesor.class)
-                                       .setParameter("nomb", nombre)
-                                       .uniqueResult();
-            if(profesor != null){
-                profesor.setNumtel(String.valueOf(tel));
-                profesor.setCorreo(correo);
-                profesor.setDireccion(direccion);
-                profesor.setAntecedentes(ante);
-                profesor.setCarrera(carre);
-                profesor.setClase(clase);
-                profesor.setNotas(notas);
-                session.merge(profesor);
-                tx.commit();
-                JOptionPane.showMessageDialog(this, "Profesor modificado con exito");
-            } else {
-                JOptionPane.showMessageDialog(this, "Profesor no encontrado");
+        String nombre_profesor = jTextField1.getText();
+        String tel_profesor = jTextField2.getText();
+        String correo_profesor = jTextField3.getText();
+        String direccion_profesor = jTextField4.getText();
+        String carrera_profesor = jTextField5.getText();
+        String antecedentes_profesor = jTextArea1.getText();
+        String clase_asignada = (String) jComboBox1.getSelectedItem();
+        String notas_profesor = jTextArea2.getText();
+
+        view_model.modificarProfesor(nombre_profesor, tel_profesor, correo_profesor, direccion_profesor,
+                carrera_profesor, antecedentes_profesor, clase_asignada, notas_profesor, new VerProfeViewModel.Callback() {
+            @Override
+            public void onSuccess(String mensaje) {
+                JOptionPane.showMessageDialog(VerProfe.this, mensaje);
             }
-        }catch(Exception e){
-            if (tx != null) tx.rollback();
-            System.out.println(e);
-        } finally {
-            session.close();
-        }
+
+            @Override
+            public void onError(String mensaje) {
+                JOptionPane.showMessageDialog(VerProfe.this, mensaje);
+            }
+        });
     }//GEN-LAST:event_jButton1ActionPerformed
 
 
@@ -248,16 +232,9 @@ public class VerProfe extends javax.swing.JInternalFrame {
 
     private void clases() {
         jComboBox1.addItem("Selecciona una clase");
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        try {
-            java.util.List<Clases.Clase> clases = session.createQuery("from Clase", Clases.Clase.class).list();
-            for (Clases.Clase c : clases) {
-                jComboBox1.addItem(c.getNombre());
-            }
-        } catch (Exception e) {
-            System.out.println(e);
-        } finally {
-            session.close();
+        List<String> nombres_clases = view_model.obtenerNombresClases();
+        for (String nombre : nombres_clases) {
+            jComboBox1.addItem(nombre);
         }
     }
 }

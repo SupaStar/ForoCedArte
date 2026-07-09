@@ -1,14 +1,11 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-package Pagos;
+package view.pagos;
 
-import Conexion.conexion;
+import viewmodel.pagos.BusFichViewModel;
+
+import Conexion.Conexion;
 import java.sql.Connection;
-import java.sql.ResultSet;
 import java.util.HashMap;
+import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import net.sf.jasperreports.engine.JasperCompileManager;
@@ -21,12 +18,14 @@ import net.sf.jasperreports.view.JasperViewer;
  *
  * @author obedn
  */
-public class busfich extends javax.swing.JInternalFrame {
+public class BusFich extends javax.swing.JInternalFrame {
+    
+    private final BusFichViewModel view_model = new BusFichViewModel();
     
     /**
-     * Creates new form busfich
+     * Creates new form BusFich
      */
-    public busfich() {
+    public BusFich() {
         initComponents();
         alumnos();
     }
@@ -109,31 +108,27 @@ public class busfich extends javax.swing.JInternalFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jTable1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jTable1MouseClicked
-        int seleccion=jTable1.rowAtPoint(evt.getPoint());
-        String nomb = String.valueOf(jTable1.getValueAt(seleccion, 0));ResultSet rs;
-        Connection conn;
-        conn = conexion.getConnection();
-        Object [] opciones ={"Si","No"};
-        int eleccion = JOptionPane.showOptionDialog(rootPane,"Deseas crear la ficha para "+nomb+" ","Mensaje de Confirmacion",
-        JOptionPane.YES_NO_OPTION,
-        JOptionPane.QUESTION_MESSAGE,null,opciones,"Si");
-        if (eleccion == JOptionPane.YES_OPTION)
-        {
-            try{
-                Connection Connection = conexion.getConnection();
+        int seleccion = jTable1.rowAtPoint(evt.getPoint());
+        String nombre_alumno = String.valueOf(jTable1.getValueAt(seleccion, 0));
+        Object[] opciones = {"Si", "No"};
+        
+        int eleccion = JOptionPane.showOptionDialog(rootPane, "Deseas crear la ficha para " + nombre_alumno + "?", "Mensaje de Confirmacion",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE, null, opciones, "Si");
                 
-                HashMap parametros=new HashMap();
-                parametros.put("nombre", nomb);
-                JasperReport jr=JasperCompileManager.compileReport(getClass().getResourceAsStream("/Reportes/reporte.jrxml"));
-                JasperPrint jp=JasperFillManager.fillReport(jr, parametros,Connection);
-                JasperViewer jv=new JasperViewer(jp,false);
+        if (eleccion == JOptionPane.YES_OPTION) {
+            try {
+                Connection db_conn = Conexion.getConnection();
+                HashMap<String, Object> parametros = new HashMap<>();
+                parametros.put("nombre", nombre_alumno);
+                JasperReport jr = JasperCompileManager.compileReport(getClass().getResourceAsStream("/Reportes/reporte.jrxml"));
+                JasperPrint jp = JasperFillManager.fillReport(jr, parametros, db_conn);
+                JasperViewer jv = new JasperViewer(jp, false);
                 jv.setVisible(true);
-            }catch(Exception e){
+            } catch (Exception e) {
                 System.out.println(e);
                 JOptionPane.showMessageDialog(this, e);
             }
-        }else{
-            
         }
     }//GEN-LAST:event_jTable1MouseClicked
 
@@ -147,24 +142,14 @@ public class busfich extends javax.swing.JInternalFrame {
     // End of variables declaration//GEN-END:variables
 
     private void alumnos() {
-        String nomb=jTextField1.getText();
-        DefaultTableModel modelotabla=new DefaultTableModel();
-        modelotabla.setColumnIdentifiers(new Object[]{"Nombre"});
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        try{
-            java.util.List<Alumnos.Alumno> alumnos = session.createQuery("from Alumno where nombre like :nomb", Alumnos.Alumno.class)
-                                                           .setParameter("nomb", "%" + nomb + "%")
-                                                           .list();
-            for (Alumnos.Alumno a : alumnos) {
-                modelotabla.addRow(new Object[]{a.getNombre()});
-            }
-            jTable1.setModel(modelotabla);
-        }catch(Exception e){
-            System.out.println(e);
-        } finally {
-            session.close();
-        }
-    }
+        String filtro_nombre = jTextField1.getText();
+        DefaultTableModel modelo_tabla = new DefaultTableModel();
+        modelo_tabla.setColumnIdentifiers(new Object[]{"Nombre"});
         
-    
+        List<String> nombres_alumnos = view_model.buscarNombresAlumnos(filtro_nombre);
+        for (String nombre : nombres_alumnos) {
+            modelo_tabla.addRow(new Object[]{nombre});
+        }
+        jTable1.setModel(modelo_tabla);
+    }
 }

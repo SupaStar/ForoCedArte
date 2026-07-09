@@ -3,21 +3,21 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package Profesores;
+package view.profesores;
 
-import Conexion.conexion;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import model.clases.Clase;
+import viewmodel.profesores.NuevoProfViewModel;
+
 import javax.swing.JOptionPane;
+import java.util.List;
 
 /**
  *
  * @author obedn
  */
 public class NuevoProf extends javax.swing.JInternalFrame {
+
+    private final NuevoProfViewModel view_model = new NuevoProfViewModel();
 
     /**
      * Creates new form NuevoProf
@@ -180,46 +180,35 @@ public class NuevoProf extends javax.swing.JInternalFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        String nombre,correo,direccion,ante,clase,notas,carre,tel;
-        nombre=jTextField1.getText();
-        tel=jTextField2.getText();
-        correo=jTextField3.getText();
-        direccion=jTextField4.getText();
-        carre=jTextField5.getText();
-        ante=jTextArea1.getText();
-        clase=(String) jComboBox1.getSelectedItem();
-        notas=jTextArea2.getText();
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        org.hibernate.Transaction tx = null;
-        try{
-            tx = session.beginTransaction();
-            Profesor profesor = new Profesor();
-            profesor.setNombre(nombre);
-            profesor.setNumtel(tel);
-            profesor.setCorreo(correo);
-            profesor.setDireccion(direccion);
-            profesor.setAntecedentes(ante);
-            profesor.setCarrera(carre);
-            profesor.setClase(clase);
-            profesor.setNotas(notas);
-            session.persist(profesor);
-            tx.commit();
-            jTextField1.setText("");
-            jTextField2.setText("");
-            jTextField3.setText("");
-            jTextField4.setText("");
-            jTextField5.setText("");
-            jTextArea1.setText("");
-            jTextArea2.setText("");
-            jComboBox1.setSelectedIndex(0);
-            JOptionPane.showMessageDialog(this, "Profesor registrado con exito");
-        }catch(Exception e){
-            if (tx != null) tx.rollback();
-            System.out.println(e);
-            JOptionPane.showMessageDialog(this, "Por favor llenar todos los campos requeridos");
-        } finally {
-            session.close();
-        }
+        String nombre_profesor = jTextField1.getText();
+        String tel_profesor = jTextField2.getText();
+        String correo_profesor = jTextField3.getText();
+        String direccion_profesor = jTextField4.getText();
+        String carrera_profesor = jTextField5.getText();
+        String antecedentes_profesor = jTextArea1.getText();
+        String clase_asignada = (String) jComboBox1.getSelectedItem();
+        String notas_profesor = jTextArea2.getText();
+
+        view_model.agregarProfesor(nombre_profesor, tel_profesor, correo_profesor, direccion_profesor,
+                carrera_profesor, antecedentes_profesor, clase_asignada, notas_profesor, new NuevoProfViewModel.Callback() {
+            @Override
+            public void onSuccess(String mensaje) {
+                jTextField1.setText("");
+                jTextField2.setText("");
+                jTextField3.setText("");
+                jTextField4.setText("");
+                jTextField5.setText("");
+                jTextArea1.setText("");
+                jTextArea2.setText("");
+                jComboBox1.setSelectedIndex(0);
+                JOptionPane.showMessageDialog(NuevoProf.this, mensaje);
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                JOptionPane.showMessageDialog(NuevoProf.this, mensaje);
+            }
+        });
     }//GEN-LAST:event_jButton1ActionPerformed
 
 
@@ -247,16 +236,9 @@ public class NuevoProf extends javax.swing.JInternalFrame {
     // End of variables declaration//GEN-END:variables
 
     private void añadirclascmbx() {
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        try {
-            java.util.List<Clases.Clase> clases = session.createQuery("from Clase", Clases.Clase.class).list();
-            for (Clases.Clase c : clases) {
-                jComboBox1.addItem(c.getNombre());
-            }
-        } catch (Exception e) {
-            System.out.println(e);
-        } finally {
-            session.close();
+        List<String> nombres_clases = view_model.obtenerNombresClases();
+        for (String nombre : nombres_clases) {
+            jComboBox1.addItem(nombre);
         }
     }
 }

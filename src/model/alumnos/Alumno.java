@@ -1,4 +1,4 @@
-package Alumnos;
+package model.alumnos;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -2,9 +2,9 @@ package Conexion;
 
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
-import Alumnos.Alumno;
-import Clases.Clase;
-import Profesores.Profesor;
+import model.alumnos.Alumno;
+import model.clases.Clase;
+import model.profesores.Profesor;
 
 public class HibernateUtil {
     private static final SessionFactory sessionFactory = buildSessionFactory();

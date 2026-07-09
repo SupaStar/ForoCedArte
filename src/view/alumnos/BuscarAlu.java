@@ -1,15 +1,9 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-package Alumnos;
+package view.alumnos;
 
-import Conexion.conexion;
-import Frames.Inicio;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
+import viewmodel.alumnos.BuscarAluViewModel;
+
+import view.frames.Inicio;
+import java.util.List;
 import javax.swing.table.DefaultTableModel;
 
 /**
@@ -17,7 +11,10 @@ import javax.swing.table.DefaultTableModel;
  * @author obedn
  */
 public class BuscarAlu extends javax.swing.JInternalFrame {
-    AsigAlu asig=new AsigAlu();
+    
+    private final AsigAlu asig_view = new AsigAlu();
+    private final BuscarAluViewModel view_model = new BuscarAluViewModel();
+
     /**
      * Creates new form BuscarAlu
      */
@@ -108,29 +105,16 @@ public class BuscarAlu extends javax.swing.JInternalFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jTable1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jTable1MouseClicked
-        String nombre;
-        int seleccion=jTable1.rowAtPoint(evt.getPoint());
-        String nomb = String.valueOf(jTable1.getValueAt(seleccion, 0));
-        jLabel1.setText(nomb);
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        try {
-            Alumno alumno = session.createQuery("from Alumno where nombre = :nomb", Alumno.class)
-                                   .setParameter("nomb", nomb)
-                                   .uniqueResult();
-            if (alumno != null) {
-                nombre = alumno.getNombre();
-                asig.jLabel2.setText(nombre);
-                combos();
-                Inicio.jDesktopPane1.add(asig);
-                asig.toFront();
-                asig.setVisible(true);
-                dispose();
-            }
-        } catch (Exception e) {
-            System.out.println(e);
-        } finally {
-            session.close();
-        }
+        int seleccion = jTable1.rowAtPoint(evt.getPoint());
+        String nombre_alumno = String.valueOf(jTable1.getValueAt(seleccion, 0));
+        jLabel1.setText(nombre_alumno);
+        
+        asig_view.jLabel2.setText(nombre_alumno);
+        cargar_combos(nombre_alumno);
+        Inicio.jDesktopPane1.add(asig_view);
+        asig_view.toFront();
+        asig_view.setVisible(true);
+        dispose();
     }//GEN-LAST:event_jTable1MouseClicked
 
     private void jTextField1KeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_jTextField1KeyPressed
@@ -147,50 +131,25 @@ public class BuscarAlu extends javax.swing.JInternalFrame {
     // End of variables declaration//GEN-END:variables
 
     private void tabla() {
-        String nomb=jTextField1.getText();
-        DefaultTableModel modelotabla=new DefaultTableModel();
-        modelotabla.setColumnIdentifiers(new Object[]{"Nombre"});
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        try {
-            java.util.List<Alumno> alumnos = session.createQuery("from Alumno where nombre like :nomb", Alumno.class)
-                                                   .setParameter("nomb", "%" + nomb + "%")
-                                                   .list();
-            for (Alumno a : alumnos) {
-                modelotabla.addRow(new Object[]{a.getNombre()});
-            }
-            jTable1.setModel(modelotabla);
-        } catch (Exception e) {
-            System.out.println(e);
-        } finally {
-            session.close();
+        String filtro_nombre = jTextField1.getText();
+        DefaultTableModel modelo_tabla = new DefaultTableModel();
+        modelo_tabla.setColumnIdentifiers(new Object[]{"Nombre"});
+        
+        List<String> nombres_alumnos = view_model.buscarNombresAlumnos(filtro_nombre);
+        for (String nombre : nombres_alumnos) {
+            modelo_tabla.addRow(new Object[]{nombre});
         }
+        jTable1.setModel(modelo_tabla);
     }
 
-    private void combos() {
-        String clases;
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        String a=jLabel1.getText();
-        try {
-            Alumno alumno = session.createQuery("from Alumno where nombre = :nomb", Alumno.class)
-                                   .setParameter("nomb", a)
-                                   .uniqueResult();
-            if (alumno != null) {
-                clases = alumno.getClases();
-                if (clases != null && !clases.isEmpty()) {
-                    String[] clas = clases.split(",", -1);
-                    if (clas.length > 0) asig.jComboBox1.setSelectedItem(clas[0]);
-                    if (clas.length > 1) asig.jComboBox2.setSelectedItem(clas[1]);
-                    if (clas.length > 2) asig.jComboBox3.setSelectedItem(clas[2]);
-                    if (clas.length > 3) asig.jComboBox4.setSelectedItem(clas[3]);
-                    if (clas.length > 4) asig.jComboBox5.setSelectedItem(clas[4]);
-                    if (clas.length > 5) asig.jComboBox6.setSelectedItem(clas[5]);
-                    if (clas.length > 6) asig.jComboBox7.setSelectedItem(clas[6]);
-                }
-            }
-        } catch (Exception e) {
-            System.out.println(e);
-        } finally {
-            session.close();
-        }
+    private void cargar_combos(String nombre_alumno) {
+        String[] clases = view_model.obtenerClasesAlumno(nombre_alumno);
+        if (clases[0] != null) asig_view.jComboBox1.setSelectedItem(clases[0]);
+        if (clases[1] != null) asig_view.jComboBox2.setSelectedItem(clases[1]);
+        if (clases[2] != null) asig_view.jComboBox3.setSelectedItem(clases[2]);
+        if (clases[3] != null) asig_view.jComboBox4.setSelectedItem(clases[3]);
+        if (clases[4] != null) asig_view.jComboBox5.setSelectedItem(clases[4]);
+        if (clases[5] != null) asig_view.jComboBox6.setSelectedItem(clases[5]);
+        if (clases[6] != null) asig_view.jComboBox7.setSelectedItem(clases[6]);
     }
 }

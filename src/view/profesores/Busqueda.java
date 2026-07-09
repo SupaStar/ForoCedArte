@@ -1,27 +1,24 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-package Profesores;
-import Conexion.conexion;
-import Frames.Inicio;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
+package view.profesores;
+
+import model.profesores.Profesor;
+import viewmodel.profesores.BusquedaProfViewModel;
+
+import view.frames.Inicio;
+import java.util.List;
 import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author obedn
  */
-public class busqueda extends javax.swing.JInternalFrame {
-    DefaultTableModel modeloTabla;
+public class Busqueda extends javax.swing.JInternalFrame {
+    
+    private final BusquedaProfViewModel view_model = new BusquedaProfViewModel();
 
-        
     /**
-     * Creates new form busqueda
+     * Creates new form Busqueda
      */
-    public busqueda() {
+    public Busqueda() {
         initComponents();
         tabla();
     }
@@ -103,42 +100,25 @@ public class busqueda extends javax.swing.JInternalFrame {
     }//GEN-LAST:event_jTextField1KeyTyped
 
     private void jTable1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jTable1MouseClicked
-        String nombre,correo,direccion,ante,clase,notas,carre;
-        VerProfe verpr=new VerProfe();
-        int tel;
-        int seleccion=jTable1.rowAtPoint(evt.getPoint());
-        String nomb = String.valueOf(jTable1.getValueAt(seleccion, 0));
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        try {
-            Profesor profesor = session.createQuery("from Profesor where nombre = :nomb", Profesor.class)
-                                       .setParameter("nomb", nomb)
-                                       .uniqueResult();
-            if(profesor != null){
-                nombre=profesor.getNombre();
-                tel=Integer.parseInt(profesor.getNumtel());
-                correo=profesor.getCorreo();
-                direccion=profesor.getDireccion();
-                ante=profesor.getAntecedentes();
-                carre=profesor.getCarrera();
-                clase=profesor.getClase();
-                notas=profesor.getNotas();
-                verpr.jTextField1.setText(nombre);
-                verpr.jTextField2.setText(String.valueOf(tel));
-                verpr.jTextField3.setText(correo);
-                verpr.jTextField4.setText(direccion);
-                verpr.jTextArea1.setText(ante);
-                verpr.jTextField5.setText(carre);
-                verpr.jTextArea2.setText(notas);
-                verpr.jComboBox1.setSelectedItem(clase);
-                Inicio.jDesktopPane1.add(verpr);
-                verpr.toFront();
-                verpr.setVisible(true);
-                dispose();
-            }
-        }catch(Exception e){
-            System.out.println(e);
-        } finally {
-            session.close();
+        int seleccion = jTable1.rowAtPoint(evt.getPoint());
+        String nombre_seleccionado = String.valueOf(jTable1.getValueAt(seleccion, 0));
+        
+        Profesor profesor = view_model.obtenerDetallesProfesor(nombre_seleccionado);
+        if (profesor != null) {
+            VerProfe ver_profe_view = new VerProfe();
+            ver_profe_view.jTextField1.setText(profesor.getNombre());
+            ver_profe_view.jTextField2.setText(profesor.getNumtel());
+            ver_profe_view.jTextField3.setText(profesor.getCorreo());
+            ver_profe_view.jTextField4.setText(profesor.getDireccion());
+            ver_profe_view.jTextArea1.setText(profesor.getAntecedentes());
+            ver_profe_view.jTextField5.setText(profesor.getCarrera());
+            ver_profe_view.jTextArea2.setText(profesor.getNotas());
+            ver_profe_view.jComboBox1.setSelectedItem(profesor.getClase());
+            
+            Inicio.jDesktopPane1.add(ver_profe_view);
+            ver_profe_view.toFront();
+            ver_profe_view.setVisible(true);
+            dispose();
         }
     }//GEN-LAST:event_jTable1MouseClicked
 
@@ -149,23 +129,16 @@ public class busqueda extends javax.swing.JInternalFrame {
     private javax.swing.JTable jTable1;
     private javax.swing.JTextField jTextField1;
     // End of variables declaration//GEN-END:variables
-     private void tabla() {
-        String nomb=jTextField1.getText();
-        DefaultTableModel modelotabla=new DefaultTableModel();
-        modelotabla.setColumnIdentifiers(new Object[]{"Nombre"});
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        try{
-            java.util.List<Profesor> profesores = session.createQuery("from Profesor where nombre like :nomb", Profesor.class)
-                                                         .setParameter("nomb", "%" + nomb + "%")
-                                                         .list();
-            for (Profesor p : profesores) {
-                modelotabla.addRow(new Object[]{p.getNombre()});
-            }
-            jTable1.setModel(modelotabla);
-        }catch(Exception e){
-            System.out.println(e);
-        } finally {
-            session.close();
+
+    private void tabla() {
+        String filtro_nombre = jTextField1.getText();
+        DefaultTableModel modelo_tabla = new DefaultTableModel();
+        modelo_tabla.setColumnIdentifiers(new Object[]{"Nombre"});
+        
+        List<String> nombres_profesores = view_model.buscarNombresProfesores(filtro_nombre);
+        for (String nombre : nombres_profesores) {
+            modelo_tabla.addRow(new Object[]{nombre});
         }
+        jTable1.setModel(modelo_tabla);
     }
 }

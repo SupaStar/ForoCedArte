@@ -3,14 +3,14 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package Clases;
+package view.clases;
 
-import Conexion.conexion;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import model.clases.Clase;
+import viewmodel.clases.VerClasViewModel;
+
+
+
+import java.util.List;
 import javax.swing.JOptionPane;
 
 /**
@@ -18,6 +18,8 @@ import javax.swing.JOptionPane;
  * @author obedn
  */
 public class VerClas extends javax.swing.JInternalFrame {
+
+    private final VerClasViewModel view_model = new VerClasViewModel();
 
     /**
      * Creates new form VerClas
@@ -391,92 +393,67 @@ public class VerClas extends javax.swing.JInternalFrame {
             domi=jComboBox14.getSelectedItem()+"-"+jComboBox15.getSelectedItem();
         }
         dias=lun+","+mar+","+mier+","+jue+","+vier+","+sab+","+dom;
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        org.hibernate.Transaction tx = null;
-        try{
-            tx = session.beginTransaction();
-            Clase clase = session.createQuery("from Clase where nombre = :nomb", Clase.class)
-                                 .setParameter("nomb", nombre)
-                                 .uniqueResult();
-            if(clase != null){
-                clase.setCosto(costo);
-                clase.setDias(dias);
-                clase.setLunes(lune);
-                clase.setMartes(mart);
-                clase.setMiercoles(mierc);
-                clase.setJueves(juev);
-                clase.setViernes(viern);
-                clase.setSabado(saba);
-                clase.setDomingo(domi);
-                session.merge(clase);
-                tx.commit();
-                JOptionPane.showMessageDialog(this, "Clase modificada con exito");
+        view_model.modificarClase(nombre, costo, dias, lune, mart, mierc, juev, viern, saba, domi, new VerClasViewModel.Callback() {
+            @Override
+            public void onSuccess(String mensaje) {
+                JOptionPane.showMessageDialog(VerClas.this, mensaje);
                 combos();
                 check();
                 jTextField1.setText("");
                 jComboBox1.setSelectedIndex(0);
             }
-        }catch(Exception e){
-            if (tx != null) tx.rollback();
-            System.out.println(e);
-        } finally {
-            session.close();
-        }
+
+            @Override
+            public void onError(String mensaje) {
+                JOptionPane.showMessageDialog(VerClas.this, mensaje);
+            }
+        });
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jComboBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox1ActionPerformed
         combos();
-        String a=(String) jComboBox1.getSelectedItem();
+        String seleccion_clase = (String) jComboBox1.getSelectedItem();
         check();
-        String dias;
-        int costo;
-        if(a.equals("Seleccione la clase")){
+        String dias_clase;
+        int costo_clase;
+        if(seleccion_clase.equals("Seleccione la clase")){
             jTextField1.setText("");
         }else{
-            org.hibernate.Session session2 = Conexion.HibernateUtil.getSessionFactory().openSession();
-            try {
-                Clase clase = session2.createQuery("from Clase where nombre = :nomb", Clase.class)
-                                     .setParameter("nomb", a)
-                                     .uniqueResult();
-                if (clase != null) {
-                    costo = clase.getCosto();
-                    dias = clase.getDias();
-                    String [] dia = dias.split(",");
-                    dias();
-                    for(int i=0;i<dia.length;i++){
-                        switch (dia[i]) {
-                            case "Lunes":
-                                jCheckBox1.setSelected(true);
-                                break;
-                            case "Martes":
-                                jCheckBox2.setSelected(true);
-                                break;
-                            case "Miercoles":
-                                jCheckBox3.setSelected(true);
-                                break;
-                            case "Jueves":
-                                jCheckBox4.setSelected(true);
-                                break;
-                            case "Viernes":
-                                jCheckBox5.setSelected(true);
-                                break;
-                            case "Sabado":
-                                jCheckBox6.setSelected(true);
-                                break;
-                            case "Domingo":
-                                jCheckBox7.setSelected(true);
-                                break;
-                            default:
-                                jTextField1.setText("");
-                                break;
-                        }
+            Clase clase = view_model.obtenerDetallesClase(seleccion_clase);
+            if (clase != null) {
+                costo_clase = clase.getCosto();
+                dias_clase = clase.getDias();
+                String [] dia = dias_clase.split(",");
+                dias();
+                for(int i=0;i<dia.length;i++){
+                    switch (dia[i]) {
+                        case "Lunes":
+                            jCheckBox1.setSelected(true);
+                            break;
+                        case "Martes":
+                            jCheckBox2.setSelected(true);
+                            break;
+                        case "Miercoles":
+                            jCheckBox3.setSelected(true);
+                            break;
+                        case "Jueves":
+                            jCheckBox4.setSelected(true);
+                            break;
+                        case "Viernes":
+                            jCheckBox5.setSelected(true);
+                            break;
+                        case "Sabado":
+                            jCheckBox6.setSelected(true);
+                            break;
+                        case "Domingo":
+                            jCheckBox7.setSelected(true);
+                            break;
+                        default:
+                            jTextField1.setText("");
+                            break;
                     }
-                    jTextField1.setText(String.valueOf(costo));
                 }
-            } catch (Exception e) {
-                System.out.println(e);
-            } finally {
-                session2.close();
+                jTextField1.setText(String.valueOf(costo_clase));
             }
         }
     }//GEN-LAST:event_jComboBox1ActionPerformed
@@ -550,16 +527,9 @@ public class VerClas extends javax.swing.JInternalFrame {
     // End of variables declaration//GEN-END:variables
 
     private void clases() {
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        try {
-            java.util.List<Clase> clases = session.createQuery("from Clase", Clase.class).list();
-            for (Clase c : clases) {
-                jComboBox1.addItem(c.getNombre());
-            }
-        } catch (Exception e) {
-            System.out.println(e);
-        } finally {
-            session.close();
+        List<String> nombres_clases = view_model.obtenerNombresClases();
+        for (String nombre : nombres_clases) {
+            jComboBox1.addItem(nombre);
         }
     }
 
@@ -574,102 +544,93 @@ public class VerClas extends javax.swing.JInternalFrame {
     }
 
     private void dias() {
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        String a=(String) jComboBox1.getSelectedItem();
-        try {
-            Clase clase = session.createQuery("from Clase where nombre = :nomb", Clase.class)
-                                 .setParameter("nomb", a)
-                                 .uniqueResult();
-            if (clase != null) {
-                // Lunes
-                String lunes = clase.getLunes();
-                if (lunes.equals("")) {
-                    jComboBox2.setSelectedIndex(0);
-                    jComboBox3.setSelectedIndex(0);
-                } else {
-                    String[] lun = lunes.split("-");
-                    if (lun.length >= 2) {
-                        jComboBox2.setSelectedItem(lun[0]);
-                        jComboBox3.setSelectedItem(lun[1]);
-                    }
-                }
-                // Martes
-                String martes = clase.getMartes();
-                if (martes.equals("")) {
-                    jComboBox4.setSelectedIndex(0);
-                    jComboBox5.setSelectedIndex(0);
-                } else {
-                    String[] mar = martes.split("-");
-                    if (mar.length >= 2) {
-                        jComboBox4.setSelectedItem(mar[0]);
-                        jComboBox5.setSelectedItem(mar[1]);
-                    }
-                }
-                // Miercoles
-                String miercoles = clase.getMiercoles();
-                if (miercoles.equals("")) {
-                    jComboBox6.setSelectedIndex(0);
-                    jComboBox7.setSelectedIndex(0);
-                } else {
-                    String[] mier = miercoles.split("-");
-                    if (mier.length >= 2) {
-                        jComboBox6.setSelectedItem(mier[0]);
-                        jComboBox7.setSelectedItem(mier[1]);
-                    }
-                }
-                // Jueves
-                String jueves = clase.getJueves();
-                if (jueves.equals("")) {
-                    jComboBox8.setSelectedIndex(0);
-                    jComboBox9.setSelectedIndex(0);
-                } else {
-                    String[] jue = jueves.split("-");
-                    if (jue.length >= 2) {
-                        jComboBox8.setSelectedItem(jue[0]);
-                        jComboBox9.setSelectedItem(jue[1]);
-                    }
-                }
-                // Viernes
-                String viernes = clase.getViernes();
-                if (viernes.equals("")) {
-                    jComboBox10.setSelectedIndex(0);
-                    jComboBox11.setSelectedIndex(0);
-                } else {
-                    String[] vier = viernes.split("-");
-                    if (vier.length >= 2) {
-                        jComboBox10.setSelectedItem(vier[0]);
-                        jComboBox11.setSelectedItem(vier[1]);
-                    }
-                }
-                // Sabado
-                String sabado = clase.getSabado();
-                if (sabado.equals("")) {
-                    jComboBox12.setSelectedIndex(0);
-                    jComboBox13.setSelectedIndex(0);
-                } else {
-                    String[] sab = sabado.split("-");
-                    if (sab.length >= 2) {
-                        jComboBox12.setSelectedItem(sab[0]);
-                        jComboBox13.setSelectedItem(sab[1]);
-                    }
-                }
-                // Domingo
-                String domingo = clase.getDomingo();
-                if (domingo.equals("")) {
-                    jComboBox14.setSelectedIndex(0);
-                    jComboBox15.setSelectedIndex(0);
-                } else {
-                    String[] dom = domingo.split("-");
-                    if (dom.length >= 2) {
-                        jComboBox14.setSelectedItem(dom[0]);
-                        jComboBox15.setSelectedItem(dom[1]);
-                    }
+        String seleccion_clase = (String) jComboBox1.getSelectedItem();
+        Clase clase = view_model.obtenerDetallesClase(seleccion_clase);
+        if (clase != null) {
+            // Lunes
+            String lunes = clase.getLunes();
+            if (lunes.equals("")) {
+                jComboBox2.setSelectedIndex(0);
+                jComboBox3.setSelectedIndex(0);
+            } else {
+                String[] lun = lunes.split("-");
+                if (lun.length >= 2) {
+                    jComboBox2.setSelectedItem(lun[0]);
+                    jComboBox3.setSelectedItem(lun[1]);
                 }
             }
-        } catch (Exception e) {
-            System.out.println(e);
-        } finally {
-            session.close();
+            // Martes
+            String martes = clase.getMartes();
+            if (martes.equals("")) {
+                jComboBox4.setSelectedIndex(0);
+                jComboBox5.setSelectedIndex(0);
+            } else {
+                String[] mar = martes.split("-");
+                if (mar.length >= 2) {
+                    jComboBox4.setSelectedItem(mar[0]);
+                    jComboBox5.setSelectedItem(mar[1]);
+                }
+            }
+            // Miercoles
+            String miercoles = clase.getMiercoles();
+            if (miercoles.equals("")) {
+                jComboBox6.setSelectedIndex(0);
+                jComboBox7.setSelectedIndex(0);
+            } else {
+                String[] mier = miercoles.split("-");
+                if (mier.length >= 2) {
+                    jComboBox6.setSelectedItem(mier[0]);
+                    jComboBox7.setSelectedItem(mier[1]);
+                }
+            }
+            // Jueves
+            String jueves = clase.getJueves();
+            if (jueves.equals("")) {
+                jComboBox8.setSelectedIndex(0);
+                jComboBox9.setSelectedIndex(0);
+            } else {
+                String[] jue = jueves.split("-");
+                if (jue.length >= 2) {
+                    jComboBox8.setSelectedItem(jue[0]);
+                    jComboBox9.setSelectedItem(jue[1]);
+                }
+            }
+            // Viernes
+            String viernes = clase.getViernes();
+            if (viernes.equals("")) {
+                jComboBox10.setSelectedIndex(0);
+                jComboBox11.setSelectedIndex(0);
+            } else {
+                String[] vier = viernes.split("-");
+                if (vier.length >= 2) {
+                    jComboBox10.setSelectedItem(vier[0]);
+                    jComboBox11.setSelectedItem(vier[1]);
+                }
+            }
+            // Sabado
+            String sabado = clase.getSabado();
+            if (sabado.equals("")) {
+                jComboBox12.setSelectedIndex(0);
+                jComboBox13.setSelectedIndex(0);
+            } else {
+                String[] sab = sabado.split("-");
+                if (sab.length >= 2) {
+                    jComboBox12.setSelectedItem(sab[0]);
+                    jComboBox13.setSelectedItem(sab[1]);
+                }
+            }
+            // Domingo
+            String domingo = clase.getDomingo();
+            if (domingo.equals("")) {
+                jComboBox14.setSelectedIndex(0);
+                jComboBox15.setSelectedIndex(0);
+            } else {
+                String[] dom = domingo.split("-");
+                if (dom.length >= 2) {
+                    jComboBox14.setSelectedItem(dom[0]);
+                    jComboBox15.setSelectedItem(dom[1]);
+                }
+            }
         }
     }
 

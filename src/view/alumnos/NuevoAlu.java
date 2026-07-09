@@ -1,23 +1,22 @@
-package Alumnos;
+package view.alumnos;
 
-import Conexion.conexion;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
+import viewmodel.alumnos.NuevoAluViewModel;
+
 import javax.swing.JOptionPane;
-
 
 /**
  *
  * @author obedn
  */
-public class Nuevoalu extends javax.swing.JInternalFrame {
+public class NuevoAlu extends javax.swing.JInternalFrame {
+
+    private final NuevoAluViewModel view_model = new NuevoAluViewModel();
 
     /**
-     * Creates new form Nuevoalu
+     * Creates new form NuevoAlu
      */
-    public Nuevoalu() {
+    public NuevoAlu() {
         initComponents();
-        
     }
 
     /**
@@ -113,26 +112,21 @@ public class Nuevoalu extends javax.swing.JInternalFrame {
     // End of variables declaration//GEN-END:variables
 
     private void agregar() {
-        String nombre,edad,clases="";
-        nombre=jTextField1.getText();
-        edad=jTextField2.getText();
-        org.hibernate.Session session = Conexion.HibernateUtil.getSessionFactory().openSession();
-        org.hibernate.Transaction tx = null;
-        try{
-            tx = session.beginTransaction();
-            Alumno alumno = new Alumno(nombre, edad, clases);
-            session.persist(alumno);
-            tx.commit();
-            jTextField1.setText("");
-            jTextField2.setText("");
-            JOptionPane.showMessageDialog(this, "Alumno registrado con exito");
-        }catch(Exception e){
-            if (tx != null) tx.rollback();
-            System.out.println(e);
-        } finally {
-            session.close();
-        }
-    }
+        String nombre_alumno = jTextField1.getText();
+        String edad_alumno = jTextField2.getText();
 
-    
+        view_model.agregarAlumno(nombre_alumno, edad_alumno, new NuevoAluViewModel.Callback() {
+            @Override
+            public void onSuccess(String mensaje) {
+                jTextField1.setText("");
+                jTextField2.setText("");
+                JOptionPane.showMessageDialog(NuevoAlu.this, mensaje);
+            }
+
+            @Override
+            public void onError(String mensaje) {
+                JOptionPane.showMessageDialog(NuevoAlu.this, mensaje);
+            }
+        });
+    }
 }

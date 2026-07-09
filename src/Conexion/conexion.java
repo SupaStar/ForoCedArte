@@ -16,42 +16,34 @@ import javax.swing.JOptionPane;
 
 */
 
-public class conexion{
+public class Conexion {
 
-public static final String db="foro";  //nombre de base de datos
-private static final String user="root"; //nombre de usuario
-private static final String pass=""; //contraseña de tu MySQL
-private static final String url="jdbc:mysql://localhost:3306/foro";
-private static  Connection Conn;
+    public static final String DB_NAME = "foro";
+    private static final String DB_USER = "root";
+    private static final String DB_PASS = "";
+    private static final String DB_URL = "jdbc:mysql://localhost:3306/foro";
+    private static Connection db_connection;
 
- 
-
-public static Connection getConnection(){
-
-try{
-Conn=DriverManager.getConnection(url,user,pass);
-
-}catch(SQLException e){
-
-    System.out.println("error de conexion "+e.getMessage());
-    JOptionPane.showMessageDialog(null, "Por favor active xampp");
-
-}
-
-return Conn;
-
-}
-    public static ResultSet getTabla(String Consulta) {
-        Connection conn=getConnection();
-        Statement st;
-        ResultSet datos=null;
-        try{
-            st=conn.createStatement();
-            datos=st.executeQuery(Consulta);
+    public static Connection getConnection() {
+        try {
+            db_connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+        } catch (SQLException e) {
+            System.out.println("error de conexion " + e.getMessage());
+            JOptionPane.showMessageDialog(null, "Por favor active xampp/docker");
         }
-        catch(Exception e){
+        return db_connection;
+    }
+
+    public static ResultSet getTabla(String consulta_sql) {
+        Connection local_conn = getConnection();
+        Statement statement;
+        ResultSet result_set = null;
+        try {
+            statement = local_conn.createStatement();
+            result_set = statement.executeQuery(consulta_sql);
+        } catch (Exception e) {
             System.out.println(e.toString());
         }
-        return datos;
+        return result_set;
     }
 }

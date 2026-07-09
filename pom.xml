@@ -77,7 +77,7 @@
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.1.0</version>
                 <configuration>
-                    <mainClass>Frames.Inicio</mainClass>
+                    <mainClass>view.frames.Inicio</mainClass>
                 </configuration>
             </plugin>
         </plugins>
